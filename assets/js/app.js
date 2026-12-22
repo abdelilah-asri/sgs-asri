@@ -264,7 +264,6 @@
     $$("#nav a").forEach(function (a) { a.classList.toggle("active", a.dataset.view === state.view); });
     $("#topRight").innerHTML =
       '<span class="badge"><span class="dot"></span>Données du <b>' + esc(dateCourte(META.dateClasseur)) + "</b></span>" +
-      '<span class="badge">Extraction du <b>' + esc(dateCourte(META.genereLe)) + "</b></span>" +
       '<span class="badge">' + fmt(TOTAL_REC) + " fiches</span>";
   }
 
@@ -868,10 +867,9 @@
     if (!m) return String(s || "—");
     return m[1] + "/" + m[2] + "/" + m[3] + (m[4] ? " à " + m[4] : "");
   }
-  /* Les deux dates, toujours nommées : la date du classeur n'est pas celle de l'extraction. */
+  /* Date des données de l'application. */
   function ligneDates() {
-    return "Données du " + dateCourte(META.dateClasseur) +
-      " · Extraction du " + dateCourte(META.genereLe);
+    return "Données du " + dateCourte(META.dateClasseur);
   }
   function groupRows(code) {
     return P.filter(function (p) { return p.groupe === code; });
@@ -2803,8 +2801,8 @@
     MOI = AUTH ? AUTH.session() : null;
     renderChip();
     renderNav();
-    $("#foot").innerHTML = "Source : <b>" + esc(META.fichier || "—") + "</b><br>Données du " +
-      esc(dateCourte(META.dateClasseur)) + "<br>Extraction du " + esc(dateHeureCourte(META.genereLe)) +
+    $("#foot").innerHTML = "Données du " +
+      esc(dateCourte(META.dateClasseur)) +
       "<br>Application autonome, sans Internet.";
     if (!location.hash) location.hash = "#dashboard";
     route();
