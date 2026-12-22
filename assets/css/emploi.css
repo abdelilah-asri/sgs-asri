@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Emploi du temps — styles de la page (chargés en plus de app.css)
+   Les couleurs viennent des variables de app.css : les trois thèmes suivent.
+   ========================================================================== */
+
+/* ---------- bandeau de synthèse ---------- */
+.edt-top { display: flex; gap: 16px; flex-wrap: wrap; align-items: stretch; }
+.edt-top .card { flex: 1 1 320px; }
+
+.edt-search { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.edt-search .field { flex: 1 1 320px; }
+.edt-search input[type=search] { min-width: 0; width: 100%; }
+
+/* ---------- professeur responsable ---------- */
+.edt-resp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 0; }
+.edt-resp label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.edt-resp input { width: 280px; max-width: 100%; }
+.edt-resp .etat { font-size: 11px; color: var(--accent); }
+.edt-resp .etat.ko { color: var(--danger); }
+.edt-resp-grp {
+  font-size: 11.5px; color: var(--muted); padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: rgba(255,255,255,.03);
+}
+.edt-abs {
+  display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px;
+  border: 1px solid rgba(69,184,245,.30); background: rgba(69,184,245,.08); color: #a9ddfb;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.edt-abs.vide { border-style: dashed; border-color: var(--line-2); background: transparent; color: var(--dim); }
+.edt-abs-note { font-size: 11px; color: var(--dim); }
+.edt-lien {
+  border: 0; background: transparent; color: var(--dim); font: inherit; font-size: 11.5px;
+  cursor: pointer; text-decoration: underline; padding: 0;
+}
+.edt-lien:hover { color: var(--txt); }
+
+/* ---------- liste des semaines ---------- */
+.edt-semaines {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+}
+.edt-semaine {
+  display: flex; flex-direction: column; gap: 3px; text-align: left;
+  padding: 11px 13px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line-2); background: rgba(255,255,255,.03);
+  color: var(--txt); font: inherit; transition: border-color .16s, background .16s, transform .16s;
+}
+.edt-semaine:hover { border-color: rgba(53,217,164,.4); background: rgba(53,217,164,.07); transform: translateY(-1px); }
+.edt-semaine b { font-family: "Quicksand"; font-size: 15px; letter-spacing: .2px; font-variant-numeric: tabular-nums; }
+.edt-semaine span { font-size: 11.5px; color: var(--muted); }
+.edt-semaine small { font-size: 11px; color: var(--dim); }
+.edt-semaine.on {
+  border-color: rgba(53,217,164,.6);
+  background: linear-gradient(135deg, rgba(53,217,164,.16), rgba(69,184,245,.08));
+  box-shadow: 0 0 0 1px rgba(53,217,164,.25), 0 12px 26px -20px rgba(53,217,164,.9);
+}
+.edt-semaine.on b { color: var(--accent); }
+.edt-semaine.absente {
+  cursor: default; border-style: dashed; opacity: .7; background: transparent;
+}
+.edt-semaine.absente:hover { transform: none; border-color: var(--line-2); background: transparent; }
+
+/* ---------- en-tête de semaine ---------- */
+.edt-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.edt-head h3 { font-size: 15px; }
+.edt-head .edt-dates { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.edt-head .edt-fichier { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.edt-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ---------- bascule par groupe / vue générale ---------- */
+.edt-seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+.edt-seg button {
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px;
+  padding: 7px 13px; cursor: pointer; transition: background .16s, color .16s;
+}
+.edt-seg button + button { border-left: 1px solid var(--line-2); }
+.edt-seg button:hover { color: var(--txt); background: rgba(255,255,255,.04); }
+.edt-seg button.on { background: rgba(53,217,164,.14); color: var(--txt); }
+
+/* ---------- pastilles de groupes ---------- */
+.edt-groupes { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+.edt-grp {
+  border: 1px solid var(--line-2); background: rgba(255,255,255,.03); color: var(--muted);
+  border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; cursor: pointer;
+  transition: all .16s; white-space: nowrap;
+}
+.edt-grp:hover { color: var(--txt); border-color: rgba(53,217,164,.35); }
+.edt-grp.on { color: #06231b; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; font-weight: 500; }
+.edt-grp .n { opacity: .65; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.edt-grp.vide { opacity: .55; }
+
+/* ---------- légende des couleurs ---------- */
+.edt-legende { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 2px 0 10px; font-size: 11.5px; color: var(--muted); }
+.edt-legende .lg { display: inline-flex; align-items: center; gap: 6px; }
+.edt-legende .sw { width: 12px; height: 12px; border-radius: 4px; display: inline-block; border: 1px solid var(--line-2); }
+.edt-legende .sw.cours { background: var(--panel-3); }
+.edt-legende .sw.tp { background: rgba(69,184,245,.35); border-color: rgba(69,184,245,.7); }
+.edt-legende .sw.exam { background: rgba(242,181,68,.35); border-color: rgba(242,181,68,.75); }
+
+/* ---------- grille hebdomadaire d'un groupe ---------- */
+.edt-grid-wrap { overflow-x: auto; overflow-y: hidden; }
+.edt-grid { width: 100%; border-collapse: separate; border-spacing: 6px; }
+.edt-grid th {
+  font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim);
+  font-weight: 500; padding: 6px 8px; text-align: left; background: transparent; border: 0;
+  position: static; cursor: default; white-space: nowrap;
+}
+.edt-grid th.jour { width: 92px; }
+.edt-grid td.jour {
+  font-family: "Quicksand"; font-weight: 700; font-size: 12px; letter-spacing: .04em;
+  color: var(--muted); padding: 10px 8px; vertical-align: middle; white-space: nowrap;
+  background: rgba(255,255,255,.02); border-radius: 10px;
+}
+.edt-cell {
+  border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; min-height: 76px;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)); vertical-align: top;
+  width: 25%; transition: border-color .18s, box-shadow .18s;
+}
+.edt-cell .mod { display: block; font-weight: 500; font-size: 13px; color: #fff; line-height: 1.3; }
+.edt-cell .form { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.edt-cell .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.edt-cell .meta .loc { font-size: 11px; color: var(--dim); }
+.edt-cell.vide { background: transparent; border-style: dashed; border-color: rgba(255,255,255,.07); }
+.edt-cell.vide .rien { color: var(--dim); font-size: 12px; }
+.edt-cell.hit { border-color: rgba(242,181,68,.75); box-shadow: 0 0 0 2px rgba(242,181,68,.22); }
+.edt-cell.pause { background: rgba(255,255,255,.015); }
+.edt-cell.tp { border-left: 3px solid rgba(69,184,245,.85); background: linear-gradient(180deg, rgba(69,184,245,.10), rgba(69,184,245,.03)); }
+.edt-cell.exam { border-left: 3px solid rgba(242,181,68,.95); background: linear-gradient(180deg, rgba(242,181,68,.13), rgba(242,181,68,.04)); }
+.edt-cell.tp.hit, .edt-cell.exam.hit { box-shadow: 0 0 0 2px rgba(242,181,68,.28); }
+
+/* ---------- vue générale ---------- */
+.edt-glob { border-collapse: separate; border-spacing: 0; font-size: 11.5px; table-layout: fixed; }
+.edt-glob th, .edt-glob td { border-bottom: 1px solid var(--line); padding: 5px 6px; white-space: nowrap; }
+.edt-glob thead th {
+  position: sticky; top: 0; z-index: 3; background: #16212c; color: var(--dim);
+  font-size: 10px; letter-spacing: .06em; text-transform: uppercase; text-align: center;
+}
+.edt-glob thead tr:nth-child(2) th { top: 27px; }
+.edt-glob thead th.jour { background: #16212c; color: var(--muted); }
+.edt-glob td.grp, .edt-glob th.grp {
+  position: sticky; left: 0; z-index: 2; background: var(--panel);
+  font-weight: 500; color: var(--txt); border-right: 1px solid var(--line-2); text-align: left;
+}
+.edt-glob thead th.grp { z-index: 4; background: #16212c; }
+.edt-glob td { color: var(--muted); text-align: center; }
+.edt-glob td.grp small { display: block; color: var(--dim); font-size: 10px; font-weight: 400; }
+.edt-glob td.plein { color: var(--txt); }
+.edt-glob td.hit { background: rgba(242,181,68,.16); color: #ffe0a8; }
+.edt-glob tbody tr:hover td { background: rgba(69,184,245,.06); }
+.edt-glob tbody tr:hover td.grp { background: rgba(69,184,245,.10); }
+.edt-glob td.total { color: var(--txt); font-variant-numeric: tabular-nums; border-left: 1px solid var(--line-2); }
+.edt-glob thead th.total { color: var(--muted); }
+.edt-glob th.resp, .edt-glob td.resp {
+  text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border-right: 1px solid var(--line-2);
+}
+.edt-glob td.resp { color: var(--muted); }
+.edt-glob thead th.resp { color: var(--dim); }
+.edt-glob th.abs, .edt-glob td.abs {
+  text-align: center; white-space: nowrap; border-right: 1px solid var(--line-2);
+  font-variant-numeric: tabular-nums;
+}
+.edt-glob td.abs { color: var(--muted); }
+.edt-glob thead th.abs { color: var(--dim); }
+
+/* ---------- résultats de recherche ---------- */
+.edt-res { margin-top: 4px; }
+.edt-res table td { cursor: pointer; }
+.edt-res .horaire { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.edt-res .mod { color: #fff; font-weight: 500; }
+.edt-marque { background: rgba(242,181,68,.22); color: #ffe3b0; border-radius: 4px; padding: 0 2px; }
+
+/* ---------- notes ---------- */
+.edt-note {
+  margin: 12px 0 0; padding: 10px 13px; border-radius: 10px; font-size: 12px;
+  border: 1px solid rgba(69,184,245,.22); background: rgba(69,184,245,.07); color: var(--muted);
+}
+.edt-note b { color: var(--txt); font-weight: 500; }
+.edt-note.warn { border-color: rgba(242,181,68,.28); background: rgba(242,181,68,.08); }
+
+/* ---------- thème clair ---------- */
+html[data-theme="light"] .edt-semaine { background: #fff; }
+html[data-theme="light"] .edt-semaine:hover { background: rgba(15,157,118,.06); }
+html[data-theme="light"] .edt-semaine.on { background: linear-gradient(135deg, rgba(15,157,118,.12), rgba(29,132,201,.08)); }
+html[data-theme="light"] .edt-cell { background: linear-gradient(180deg, #fff, #f7fbfe); }
+html[data-theme="light"] .edt-cell .mod { color: #0b1622; }
+html[data-theme="light"] .edt-cell.vide { border-color: rgba(15,32,50,.14); }
+html[data-theme="light"] .edt-cell.tp { background: linear-gradient(180deg, rgba(29,132,201,.10), rgba(29,132,201,.03)); border-left-color: rgba(29,132,201,.85); }
+html[data-theme="light"] .edt-cell.exam { background: linear-gradient(180deg, rgba(181,122,18,.13), rgba(181,122,18,.04)); border-left-color: rgba(181,122,18,.9); }
+html[data-theme="light"] .edt-legende .sw.cours { background: #eef3f9; }
+html[data-theme="light"] .edt-grp { background: #fff; }
+html[data-theme="light"] .edt-grp.on { color: #fff; }
+html[data-theme="light"] .edt-grid td.jour { background: rgba(15,32,50,.03); }
+html[data-theme="light"] .edt-glob thead th,
+html[data-theme="light"] .edt-glob thead th.jour,
+html[data-theme="light"] .edt-glob thead th.grp { background: #eaf1f8; color: #5c6d80; }
+html[data-theme="light"] .edt-glob td.grp { background: #fff; }
+html[data-theme="light"] .edt-glob td.plein { color: #0b1622; }
+html[data-theme="light"] .edt-glob td.hit { background: rgba(181,122,18,.16); color: #6b4600; }
+html[data-theme="light"] .edt-marque { background: rgba(181,122,18,.22); color: #5a3c00; }
+html[data-theme="light"] .edt-note { background: rgba(29,132,201,.07); border-color: rgba(29,132,201,.22); color: #3d4f63; }
+html[data-theme="light"] .edt-note.warn { background: rgba(181,122,18,.09); border-color: rgba(181,122,18,.28); }
+
+html[data-theme="light"] .edt-abs { color: #15659b; border-color: rgba(29,132,201,.35); background: rgba(29,132,201,.08); }
+html[data-theme="light"] .edt-abs.vide { background: transparent; color: var(--dim); border-color: var(--line-2); }
+html[data-theme="light"] .edt-resp-grp { background: #fff; }
+
+/* ---------- thème glassy ---------- */
+html[data-theme="glassy"] .edt-cell { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); }
+html[data-theme="glassy"] .edt-semaine { background: rgba(255,255,255,.05); }
+html[data-theme="glassy"] .edt-semaine.on { background: rgba(255,182,77,.16); border-color: rgba(255,182,77,.5); }
+html[data-theme="glassy"] .edt-glob thead th,
+html[data-theme="glassy"] .edt-glob thead th.jour,
+html[data-theme="glassy"] .edt-glob thead th.grp { background: rgba(20,28,38,.92); }
+html[data-theme="glassy"] .edt-glob td.grp { background: rgba(20,28,38,.6); }
+
+/* ---------- écrans étroits ---------- */
+@media (max-width: 900px) {
+  .edt-grid th.jour { width: 64px; }
+  .edt-cell { padding: 7px 8px; }
+  .edt-cell .mod { font-size: 12px; }
+  .edt-resp input { width: 100%; }
+}
+
+@media (max-width: 700px) {
+  .edt-grid { min-width: 640px; }
+  /* la barre du haut ne colle plus : sur téléphone elle est haute et son dégradé
+     laissait voir le texte qui défilait dessous */
+  .topbar {
+    position: static; flex-wrap: wrap; align-items: flex-start; gap: 10px;
+    background: var(--bg); padding: 16px 16px 12px;
+  }
+  .topbar h1 { font-size: 19px; }
+  .topbar p { font-size: 12px; }
+  .topbar-right { flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+  .topbar-right .badge { font-size: 10.5px; padding: 4px 9px; }
+}
+
+/* ---------- semaines de vacances ---------- */
+.edt-semaine.vacances { border-color: rgba(242,181,68,.45); background: linear-gradient(180deg, rgba(242,181,68,.10), rgba(242,181,68,.02)); }
+.edt-semaine.vacances b { color: #f2b544; }
+.edt-badge-vac {
+  position: absolute; top: 8px; right: 8px; font-style: normal; font-size: 10px; line-height: 1;
+  padding: 4px 7px; border-radius: 99px; background: rgba(242,181,68,.18); color: #f2b544;
+  border: 1px solid rgba(242,181,68,.5); direction: rtl; font-family: "Quicksand";
+}
+.edt-semaine { position: relative; }
+
+/* ---------- liste des vacances ---------- */
+.edt-vacances .edt-vac-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 18px; margin-top: 4px; }
+.edt-vac { display: flex; align-items: baseline; gap: 10px; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.edt-vac-nom { flex: 1 1 auto; color: var(--txt); direction: rtl; text-align: right; }
+.edt-vac-dates { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.edt-vac-j { color: var(--dim); font-size: 10.5px; min-width: 26px; text-align: right; }
+.edt-vac-hijri { margin: 10px 0 0; font-size: 11px; color: var(--muted); line-height: 1.6; }
+.edt-vac-hijri b { color: #f2b544; }
+@media (max-width: 700px) { .edt-vacances .edt-vac-list { grid-template-columns: 1fr; } }

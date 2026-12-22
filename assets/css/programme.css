@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Programme de formation — styles de la page (chargés en plus de app.css)
+   Les couleurs viennent des variables de app.css : les trois thèmes suivent.
+   ========================================================================== */
+
+.prog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.prog-head-l { min-width: 240px; flex: 1 1 380px; }
+.prog-head h3 { margin: 0 0 4px; font-family: "Quicksand"; font-size: 16px; }
+.prog-head p { margin: 0 0 10px; font-size: 12px; }
+.prog-etats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.prog-etat {
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px;
+  border: 1px solid var(--line); color: var(--muted);
+}
+.prog-etat.ok { color: #35d9a4; border-color: rgba(53,217,164,.45); background: rgba(53,217,164,.10); }
+.prog-etat.attente { color: #f2b544; border-color: rgba(242,181,68,.45); background: rgba(242,181,68,.10); }
+.prog-src { font-size: 11px; color: var(--dim); }
+.prog-src b { color: var(--muted); font-weight: 600; }
+
+.prog-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.prog-actions .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.prog-hint { flex-basis: 100%; text-align: right; font-size: 10.5px; color: var(--dim); }
+.prog-hint b { color: var(--muted); }
+
+/* ---------- alertes du fichier source ---------- */
+.prog-alertes {
+  border-color: rgba(242,181,68,.35); background: linear-gradient(180deg, rgba(242,181,68,.09), rgba(242,181,68,.02));
+}
+.prog-alertes-head {
+  display: flex; align-items: center; gap: 8px; font-family: "Quicksand"; font-size: 13px; color: #f2b544;
+}
+.prog-alertes-head svg { width: 16px; height: 16px; }
+.prog-alertes ul { margin: 8px 0 0; padding-left: 20px; font-size: 12px; color: var(--muted); }
+.prog-alertes li { margin: 4px 0; line-height: 1.5; }
+.prog-alertes li b { color: var(--txt); }
+
+/* ---------- état vide ---------- */
+.prog-vide { text-align: left; padding: 26px 24px; }
+.prog-vide-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--muted); margin-bottom: 12px; }
+.prog-vide-ico svg { width: 22px; height: 22px; }
+.prog-vide h3 { margin: 0 0 6px; font-family: "Quicksand"; font-size: 15px; }
+.prog-vide p { margin: 0 0 10px; font-size: 12px; }
+.prog-vide-etapes ol { margin: 10px 0 12px; padding-left: 20px; font-size: 12px; color: var(--muted); }
+.prog-vide-etapes li { margin: 5px 0; line-height: 1.55; }
+.prog-vide code {
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; padding: 1px 5px; border-radius: 5px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--txt);
+}
+.prog-vide-quoi { font-size: 11.5px; color: var(--dim); border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* ---------- KPI ---------- */
+.prog-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
+.prog-kpis .kpi .value { font-size: 26px; }
+.prog-kpis .kpi .sub { font-size: 11px; line-height: 1.4; }
+
+/* ---------- onglets ---------- */
+.prog-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
+.prog-tabs-an { margin-top: -4px; }
+.prog-tab {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(255,255,255,.025); color: var(--muted);
+  font-family: "Quicksand"; font-size: 12px; transition: background .15s, color .15s, border-color .15s;
+}
+.prog-tab:hover { color: var(--txt); background: rgba(255,255,255,.05); }
+.prog-tab.on { color: #08131c; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+.prog-tab .p { font-size: 10px; letter-spacing: .06em; opacity: .75; font-variant-numeric: tabular-nums; }
+.prog-tabs-an .prog-tab { font-size: 11.5px; padding: 6px 11px; }
+
+/* ---------- sections ---------- */
+.prog-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.prog-sec-head h4 { margin: 0; font-family: "Quicksand"; font-size: 14px; }
+
+/* ---------- tableaux ---------- */
+.prog-table { font-size: 12.5px; }
+.prog-table thead th { cursor: default; white-space: nowrap; }
+.prog-table thead th small { display: block; text-transform: none; letter-spacing: 0; font-size: 9.5px;
+  color: var(--dim); font-weight: 400; }
+.prog-table td { padding: 8px 12px; }
+.prog-table td.num, .prog-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.prog-table tfoot td { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding: 9px 12px; }
+.prog-src-code { font-size: 10px; }
+.prog-note { margin: 10px 0 0; font-size: 11px; color: var(--dim); line-height: 1.55; }
+
+.prog-matrix-wrap { max-width: 100%; }
+.prog-matrix th.sticky, .prog-matrix td.sticky { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+.prog-matrix .prog-mat-nom { min-width: 210px; }
+.prog-matrix td.prog-prog { color: var(--muted); }
+.prog-matrix .prog-prop { font-size: 10px; }
+.prog-matrix tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+@media (max-width: 900px) {
+  .prog-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prog-actions { justify-content: flex-start; }
+  .prog-hint { text-align: left; }
+}
+@media (max-width: 560px) {
+  .prog-kpis { grid-template-columns: 1fr; }
+  .prog-head { gap: 12px; }
+}
+
+.prog-table td.prog-fil { white-space: nowrap; font-size: 11.5px; }
+
+/* la colonne des codes reste sur une ligne, même collée à gauche */
+.prog-matrix th.sticky, .prog-matrix td.sticky { white-space: nowrap; }
+.prog-matrix th.sticky:first-child, .prog-matrix td:first-child { min-width: 84px; }

@@ -1,0 +1,73 @@
+/* ============================================================================
+   animations.css — bibliothèque de mouvements (prête à l'emploi)
+   Écrit pour ce projet, à la main. Aucune dépendance, aucun CDN, aucun
+   fichier externe : le fichier est autonome et fonctionne hors ligne.
+   Licence : libre d'usage et de modification dans ce projet.
+   État : NON ACTIVÉE (ce fichier n'est pas encore lié dans index.html).
+   Pour l'activer : ajouter dans <head> la ligne
+   <link rel="stylesheet" href="assets/css/animations.css">
+   ============================================================================
+
+   Tableau des effets
+   ---------------------------------------------------------------------------
+   1. .view-enter        Apparition d'une page : fondu + 7 px vers le haut, 220 ms.
+                         Où : contenu principal au changement de page (route()).
+   2. .drawer.is-closing Fermeture d'un panneau latéral : glissement 32 px + fondu.
+                         Où : fiche stagiaire (croix ×, fond, touche Échap).
+   3. .overlay.is-closing Fondu du voile sombre derrière le panneau.
+   4. .lift              Survol d'une carte : soulèvement de 2 px, 200 ms.
+                         Où : indicateurs du tableau de bord, cartes Plan 2030,
+                         tuiles de groupes. Déjà branché sur .kpi/.stat/.plan-kpi
+                         et .group-card en bas du fichier.
+   5. .press             Appui sur un bouton : enfoncement à 0,985.
+                         Déjà branché sur .btn/.icobtn/.g2-btn/.mini-act.
+   6. .anim-fade         Entrée en fondu simple (250 ms) : blocs, messages, notes.
+   7. .anim-up           Entrée en fondu + montée (280 ms) : cartes d'une grille.
+   8. .anim-pulse        Halo doux en boucle (2,4 s) : badge ou alerte à signaler.
+   9. .anim-stagger      Décalage d'entrée de 40 ms par élément (via
+                         Anim.reveal, animations.js) : listes et grilles.
+   ---------------------------------------------------------------------------
+   Respect du poste : tout est coupé si le système demande « moins d'animations »
+   (prefers-reduced-motion: reduce). Aucun effet ne touche la mise en page des
+   tableaux : uniquement opacité, transformation et ombre.
+   ========================================================================== */
+
+@keyframes ifmViewIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes ifmFade   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ifmUp     { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ifmPulse  { 0%, 100% { box-shadow: 0 0 0 0 rgba(62, 224, 176, .35); } 50% { box-shadow: 0 0 0 6px rgba(62, 224, 176, 0); } }
+
+/* 1. apparition d'une page */
+.view-enter { animation: ifmViewIn .22s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* 2 et 3. fermeture d'un panneau et de son voile */
+.drawer.is-closing { animation: none; transform: translateX(32px); opacity: 0; transition: transform .2s ease, opacity .2s ease; }
+.overlay.is-closing { animation: none; opacity: 0; transition: opacity .2s ease; }
+
+/* 4. survol des cartes */
+.lift { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.lift:hover { transform: translateY(-2px); }
+
+/* 5. appui sur un bouton */
+.press:active { transform: scale(.985); }
+
+/* 6, 7, 8. entrées et halo */
+.anim-fade { animation: ifmFade .25s ease both; }
+.anim-up { animation: ifmUp .28s cubic-bezier(.2, .7, .2, 1) both; }
+.anim-pulse { animation: ifmPulse 2.4s ease-in-out infinite; }
+
+/* 9. décalage d'entrée (le délai est posé par Anim.reveal) */
+.anim-stagger { animation-fill-mode: both; }
+
+/* --- branchement automatique sur les éléments déjà présents (aucun HTML à changer) --- */
+.kpi, .stat, .plan-kpi, .group-card { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.kpi:hover, .stat:hover, .plan-kpi:hover { transform: translateY(-2px); }
+.btn:active, .icobtn:active, .g2-btn:active, .mini-act:active { transform: scale(.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  .view-enter, .anim-fade, .anim-up, .anim-pulse { animation: none; }
+  .drawer.is-closing, .overlay.is-closing { transition: none; }
+  .lift:hover, .press:active,
+  .kpi:hover, .stat:hover, .plan-kpi:hover { transform: none; }
+  .btn:active, .icobtn:active, .g2-btn:active, .mini-act:active { transform: none; }
+}
