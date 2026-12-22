@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGS ASRI — Système de gestion de la scolarité 2026/2027</title>
+<meta name="description" content="SGS ASRI — Système de gestion de la scolarité : application autonome de démonstration, données fictives, hors ligne.">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/emploi.css">
+<link rel="stylesheet" href="assets/css/absences.css">
+<link rel="stylesheet" href="assets/css/programme.css">
+<script>/* thème appliqué avant le premier rendu, sans clignotement */
+try{var t=localStorage.getItem("sgs.theme.v1");t=t?JSON.parse(t):"dark";if(t!=="light"&&t!=="glassy")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-logo-wrap"><img class="brand-logo" src="assets/img/logo.png" alt="SGS ASRI"></span>
+      <div class="brand-text">
+        <b>Année scolaire 2026/2027</b>
+        <span>Base stagiaires et vie scolaire</span>
+      </div>
+    </div>
+    <div class="user-chip" id="userChip"></div>
+    <div class="who">
+      <b>Abdelilah Asri</b>
+      <span>Surveillant général · Cadre chargé de la scolarité · Orientation</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot" id="foot"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Tableau de bord</h1>
+        <p id="pageSub"></p>
+      </div>
+      <div class="topbar-right" id="topRight"></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" hidden></aside>
+
+<script src="assets/js/logo-data.js"></script>
+<script src="assets/js/entete-data.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/vacances-data.js"></script>
+<script src="assets/js/vacances.js"></script>
+<script src="assets/js/emploi-data.js"></script>
+<script src="assets/js/absences-data.js"></script>
+<script src="assets/js/programme-data.js"></script>
+<script src="assets/js/emploi.js"></script>
+<script src="assets/js/absences.js"></script>
+<script src="assets/js/programme.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
