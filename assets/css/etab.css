@@ -1,0 +1,131 @@
+/* ==========================================================================
+   SGS ASRI — écrans Établissement, Import Excel, Documents
+   Mêmes variables de thème que app.css.
+   ========================================================================== */
+
+.et-ok{
+  background:linear-gradient(90deg,rgba(53,217,164,.13),rgba(53,217,164,.04));
+  border:1px solid rgba(53,217,164,.35);
+}
+.et-aide{display:block;margin-top:4px;font-size:10.5px;color:var(--dim)}
+
+/* ligne de formulaire : champs + bouton */
+.et-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.et-inline input,.et-inline select{
+  flex:1 1 160px;min-width:120px;
+  background:var(--panel-2);border:1px solid var(--line-2);color:var(--txt);
+  border-radius:10px;padding:9px 11px;font-family:inherit;font-size:12.5px;
+}
+.et-inline input:focus,.et-inline select:focus{outline:none;border-color:rgba(53,217,164,.55)}
+.et-inline .btn{flex:0 0 auto}
+
+/* choix de la nature des données */
+.et-cibles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media (max-width:1100px){.et-cibles{grid-template-columns:1fr}}
+.et-cible{
+  text-align:left;cursor:pointer;font:inherit;color:inherit;
+  background:var(--panel-2);border:1px solid var(--line-2);border-radius:14px;
+  padding:13px 14px;display:flex;flex-direction:column;gap:6px;
+  transition:border-color .15s,background .15s,transform .15s;
+}
+.et-cible b{font-family:"Quicksand";font-size:13.5px;letter-spacing:.03em}
+.et-cible span{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.et-cible:hover{border-color:rgba(69,184,245,.45);transform:translateY(-1px)}
+.et-cible.on{border-color:rgba(53,217,164,.75);background:linear-gradient(160deg,rgba(53,217,164,.14),rgba(53,217,164,.03))}
+
+/* zone de dépôt */
+.et-drop{
+  display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;
+  padding:26px 18px;border:1.5px dashed rgba(255,255,255,.16);border-radius:16px;
+  background:rgba(255,255,255,.018);transition:border-color .15s,background .15s;
+}
+.et-drop.over{border-color:rgba(53,217,164,.8);background:rgba(53,217,164,.07)}
+.et-drop b{font-family:"Quicksand";font-size:13.5px}
+.et-drop span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.14em}
+.et-drop small{max-width:620px;font-size:11px;line-height:1.55;color:var(--dim)}
+
+/* tableau de correspondance */
+.et-map{width:100%;border-collapse:collapse;margin-top:6px}
+.et-map th{
+  text-align:left;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);font-weight:500;padding:0 10px 8px;border-bottom:1px solid var(--line);
+}
+.et-map td{padding:6px 10px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:middle}
+.et-map tr:last-child td{border-bottom:none}
+.et-map select{
+  width:100%;background:var(--panel-2);border:1px solid var(--line-2);color:var(--txt);
+  border-radius:9px;padding:7px 9px;font-family:inherit;font-size:12px;
+}
+.et-map select:focus{outline:none;border-color:rgba(53,217,164,.55)}
+.et-map td:nth-child(1){width:34%;white-space:nowrap}
+.et-map td:nth-child(3){width:26%;font-size:11.5px}
+.et-req{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);margin-right:7px;vertical-align:middle;
+}
+
+/* résultat d'import */
+.et-res{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.et-res-n{
+  flex:1 1 140px;background:var(--panel-2);border:1px solid var(--line-2);
+  border-radius:13px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;
+}
+.et-res-n b{font-family:"Quicksand";font-size:24px;line-height:1.1;color:var(--accent)}
+.et-res-n span{font-size:10.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+
+/* jauge d'occupation des documents */
+.et-jauge{height:7px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin:0 0 16px}
+.et-jauge span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+
+/* la barre latérale affiche le nom de l'établissement : deux lignes suffisent */
+.brand-text b{line-height:1.35}
+.brand-text span{line-height:1.4}
+
+/* réglages : un champ peut occuper toute la largeur de la grille */
+.grid2 .field.wide{grid-column:1/-1}
+.grid2 .field input,.grid2 .field select{background:var(--panel-2);border:1px solid var(--line-2);color:var(--txt);
+  border-radius:10px;padding:9px 11px;font-family:inherit;font-size:12.5px}
+.grid2 .field input:focus,.grid2 .field select:focus{outline:none;border-color:rgba(53,217,164,.55)}
+
+.brand-text b{display:block;white-space:normal;overflow-wrap:anywhere;hyphens:auto;font-size:11.5px;line-height:1.35}
+
+/* ---------- pied de page (toutes les pages) ---------- */
+.app-foot{
+  margin-top:auto;padding:26px 6px 10px;text-align:center;
+  font-size:10.5px;letter-spacing:.06em;color:var(--dim);
+  border-top:1px solid var(--line);
+}
+.app-foot span{opacity:.75}
+.main{display:flex;flex-direction:column}
+
+/* ---------- premier lancement : création de l'établissement ---------- */
+.first-run{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  padding:24px;overflow:auto;
+  background:
+    radial-gradient(900px 500px at 78% -10%, rgba(69,184,245,.10), transparent 60%),
+    radial-gradient(700px 400px at 6% 0%, rgba(53,217,164,.08), transparent 55%),
+    var(--bg);
+}
+.fr-card{
+  width:min(620px,100%);background:linear-gradient(180deg,rgba(20,30,40,.96),rgba(12,18,25,.98));
+  border:1px solid var(--line-2);border-radius:20px;padding:28px 30px 22px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;
+}
+.fr-logo{display:block;width:190px;background:#fff;border-radius:10px;padding:10px 12px;margin:0 auto 4px}
+.fr-logo img{display:block;width:100%;height:auto}
+.fr-card h1{margin:0;text-align:center;font-family:"Quicksand";font-size:20px;letter-spacing:.02em}
+.fr-lead{margin:0 0 4px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.fr-card .field{display:flex;flex-direction:column;gap:6px}
+.fr-card .field>span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.fr-card .field input{
+  width:100%;background:var(--panel-2);border:1px solid var(--line-2);color:var(--txt);
+  border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;
+}
+.fr-card .field input:focus{outline:none;border-color:rgba(53,217,164,.55);box-shadow:0 0 0 3px rgba(53,217,164,.10)}
+.fr-card .field.wide{grid-column:1/-1}
+.fr-err{min-height:16px;font-size:12px;color:var(--danger)}
+.fr-go{align-self:center;padding:11px 26px;font-size:13px}
+.fr-note{margin:2px 0 0;text-align:center;font-size:11px;line-height:1.55;color:var(--dim)}
+.fr-foot{margin:8px 0 0;padding-top:12px;border-top:1px solid var(--line);text-align:center;
+  font-size:10.5px;letter-spacing:.06em;color:var(--dim);opacity:.8}
