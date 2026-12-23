@@ -1,6 +1,6 @@
 /* ===========================================================================
    Emploi du temps — page de consultation des semaines importées
-   Établissement de formation professionnelle 2026/2027
+   Établissement scolaire 2026/2027
 
    Les données viennent de assets/js/emploi-data.js (jeu de démonstration).
 
@@ -160,13 +160,13 @@
       (st.fgrp !== "" ? '<span class="sep">·</span>groupe ' + esc(st.fgrp) : "") + "</p>";
     if (!res.length) {
       h += '<div class="empty"><b>Aucun résultat</b>Essayez un autre code de module (SES-02), ' +
-        "un groupe (SES11) ou un nom de formateur. La recherche porte sur les " +
+        "un groupe (SES11) ou un nom de enseignant. La recherche porte sur les " +
         fmt(IDX.length) + " séances des " + SEM.length + " semaines importées.</div>";
       return h;
     }
     h += '<div class="table-wrap"><div class="table-scroll" style="max-height:420px"><table>' +
       "<thead><tr><th>Semaine</th><th>Jour</th><th>Horaire</th><th>Groupe</th><th>Module</th>" +
-      "<th>Séance</th><th>Formateur</th><th>Local</th></tr></thead><tbody>" +
+      "<th>Séance</th><th>Enseignant</th><th>Local</th></tr></thead><tbody>" +
       res.slice(0, max).map(ligneResultat).join("") + "</tbody></table></div>" +
       '<div class="pager"><span>' + (res.length > max
         ? "Les " + max + " premiers résultats sur " + fmt(res.length) + " — précisez la recherche."
@@ -188,7 +188,7 @@
 
     return '<div class="card">' +
       '<div class="card-head"><h3>Rechercher une séance</h3>' +
-      '<span class="hint">module · groupe · formateur · local</span></div>' +
+      '<span class="hint">module · groupe · enseignant · local</span></div>' +
       '<div class="edt-search">' +
       '<label class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
       'stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
@@ -377,7 +377,7 @@
   function titreAbsence(code) {
     var d = detailAbsence(code);
     if (!d) return "pas de données d'absence pour ce groupe";
-    return nombreFr(d.heures, 1) + " h non justifiées / " + d.eleves + " stagiaires × " +
+    return nombreFr(d.heures, 1) + " h non justifiées / " + d.eleves + " élèves × " +
       d.seances + " séances × 2,5 h = " + nombreFr(d.prevues, 0) + " h prévues";
   }
 
@@ -486,7 +486,7 @@
       '<table class="edt-glob">' + head + body + "</table></div>" +
       '<div class="pager"><span>Vue générale de la semaine : une ligne par groupe, quatre créneaux par jour. ' +
       "Faites défiler vers la droite pour jeudi–samedi et les totaux. " +
-      "Survolez une case pour le détail (module · formateur · séance · local).</span></div></div>";
+      "Survolez une case pour le détail (module · enseignant · séance · local).</span></div></div>";
   }
 
   /* --------------------------------------------- bloc semaine choisie */
@@ -529,7 +529,7 @@
       h += vueGenerale(st.w);
     }
 
-    h += '<p class="edt-note">Les cases reprennent exactement les cellules du fichier Excel : module, formateur, ' +
+    h += '<p class="edt-note">Les cases reprennent exactement les cellules du fichier Excel : module, enseignant, ' +
       "séance et local. Une case vide dans le fichier reste vide ici — rien n'est complété ni déduit. " +
       "La vue par groupe est tirée du même tableau général.</p></div>";
     return h;

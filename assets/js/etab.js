@@ -53,7 +53,7 @@
     return {
       id: "demo",
       demo: true,
-      nom: "Établissement de formation professionnelle",
+      nom: "Établissement scolaire",
       nomCourt: "",
       annee: "2026/2027",
       ville: "",
@@ -139,7 +139,7 @@
     ["nom", "nomCourt", "annee", "ville", "adresse"].forEach(function (k) {
       if (champs[k] != null) p[k] = String(champs[k]).trim();
     });
-    if (!p.nom) p.nom = "Établissement de formation professionnelle";
+    if (!p.nom) p.nom = "Établissement scolaire";
     sauverEtat();
     return p;
   }
@@ -148,13 +148,13 @@
     return String(x == null ? "" : x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
   function personnesToutes() {
-    /* même périmètre que l'application : la démonstration garde son jeu de
-       données, un établissement créé ne contient que ses imports */
+    /* même périmètre que l'application : la démonstration ne livre aucune donnée ;
+       un établissement créé ne contient que ses imports */
     var base = profil().demo ? ((window.DB && window.DB.personnes) || []) : [];
     try { base = base.concat(personnesImportees()); } catch (e) { }
     return base;
   }
-  /* code court d'une filière : « Systèmes Energie Solaire (SES) » -> SES */
+  /* code court d'une filière : « Sciences Mathématiques (SM) » -> SM */
   function codeDe(v) {
     var s = String(v || "").trim();
     if (!s) return "";
@@ -274,13 +274,13 @@
   /* Personnes importées, à la forme attendue par l'application (DB.personnes). */
   function personnesImportees() {
     var out = [];
-    imports().filter(function (d) { return d.cible === "stagiaires"; }).forEach(function (d) {
+    imports().filter(function (d) { return d.cible === "élèves"; }).forEach(function (d) {
       (d.lignes || []).forEach(function (r, i) {
         out.push({
           nom: r.nom || "", prenom: r.prenom || "", nomAr: "", prenomAr: "",
           cin: r.cin || "", massar: r.massar || "", email: r.email || "", tel: r.tel || "", telTuteur: "",
           genre: r.genre || "", filiere: r.filiere || "", groupe: r.groupe || "",
-          annee: r.annee || "", type: "Stagiaire", cursus: r.cursus || "", internat: r.internat || "", chambre: r.chambre || "",
+          annee: r.annee || "", type: "Élève", cursus: r.cursus || "", internat: r.internat || "", chambre: r.chambre || "",
           naissance: r.naissance || "", villeNaissance: r.villeNaissance || "", villeResidence: r.villeResidence || "",
           adresse: r.adresse || "", nationalite: r.nationalite || "", moyenne: r.moyenne || "", noteEntretien: "",
           serie: "", lycee: r.lycee || "", province: "", academie: "",
@@ -440,7 +440,7 @@
     try { return (window.ETAB && ETAB.annee()) || "2026/2027"; } catch (e) { return "2026/2027"; }
   };
   window.etabNom = function () {
-    try { return (window.ETAB && ETAB.nom()) || "Établissement de formation professionnelle"; } catch (e) { return "Établissement de formation professionnelle"; }
+    try { return (window.ETAB && ETAB.nom()) || "Établissement scolaire"; } catch (e) { return "Établissement scolaire"; }
   };
 
   /* L'emploi du temps importé remplace celui de la démonstration pour les

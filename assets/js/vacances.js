@@ -1,6 +1,6 @@
 /* ===========================================================================
    Vacances scolaires — petite aide partagée par les pages
-   Établissement de formation professionnelle 2026/2027
+   Établissement scolaire 2026/2027
 
    Les périodes viennent de assets/js/vacances-data.js (jeu de démonstration).
    Sert à : marquer les semaines de vacances dans l'emploi du temps, les écarter

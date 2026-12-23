@@ -1,6 +1,6 @@
 /* ===========================================================================
    Programme de formation — modules et horaires par filière et par année
-   Établissement de formation professionnelle 2026/2027
+   Établissement scolaire 2026/2027
 
    Les modules viennent de assets/js/programme-data.js (jeu de démonstration).
    La page n'invente aucun
@@ -211,7 +211,7 @@
       : "aucun fichier";
     return '<div class="card prog-head">' +
       '<div class="prog-head-l">' +
-      "<h3>Programme de formation " + esc((P && P.anneesScolaires) || "2026/2027") + "</h3>" +
+      "<h3>Programme scolaire " + esc((P && P.anneesScolaires) || "2026/2027") + "</h3>" +
       '<p class="dim">Modules, durées et horaires par filière et par année, croisés avec les groupes de l\'emploi du temps.</p>' +
       '<div class="prog-etats">' +
       (ok ? (P && P.deduit
@@ -250,7 +250,7 @@
       '<div class="prog-vide-ico">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M4 5.5A1.5 1.5 0 015.5 4H9l2 2.5h7.5A1.5 1.5 0 0120 8v10a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18z"/><path d="M9 13h6M9 16.5h4"/></svg></div>' +
-      "<h3>En attente du programme de formation</h3>" +
+      "<h3>En attente du programme scolaire</h3>" +
       '<p class="dim">Aucun module n\'est encore chargé. Rien n\'est inventé : ni module, ni heure, ni semestre.</p>' +
       '<div class="prog-vide-etapes"><ol>' +
       "<li>Déposer le fichier du programme (CSV, JSON ou Excel) dans le dossier <code>assets/js/</code>.</li>" +
@@ -453,14 +453,14 @@
     cols[iMod].w = Math.round((cols[iMod].w + (1 - somme)) * 1000) / 1000;
 
     return {
-      title: "Programme de formation " + ((P && P.anneesScolaires) || "2026/2027"),
-      subtitle: "Établissement de formation professionnelle — " + libelleVue(),
-      meta: "Source : fichier du programme de formation" + (srcs.length ? " (" + fils.join(", ") + ")" : "") +
+      title: "Programme scolaire " + ((P && P.anneesScolaires) || "2026/2027"),
+      subtitle: "Établissement scolaire — " + libelleVue(),
+      meta: "Source : fichier du programme scolaire" + (srcs.length ? " (" + fils.join(", ") + ")" : "") +
         " · " + rows.length + " module" + (rows.length > 1 ? "s" : "") + " · " + heures(total) + " heures",
       columns: cols,
       rows: rows,
-      footer: etabNom() + " · Programme de formation · Année scolaire " + anScol(),
-      note: "Durées reprises telles quelles du programme de formation. Une séance de l'emploi du temps vaut 2,5 h ; " +
+      footer: etabNom() + " · Programme scolaire · Année scolaire " + anScol(),
+      note: "Durées reprises telles quelles du programme scolaire. Une séance de l'emploi du temps vaut 2,5 h ; " +
         "ce document ne calcule aucun taux d'absence.",
       logoData: window.LOGO_DATA
     };

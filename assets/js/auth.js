@@ -1,5 +1,5 @@
 /* ===========================================================================
-   SGS ASRI — gestion de la scolarité Établissement de formation professionnelle — accès local, utilisateurs, thème, photos
+   SGS ASRI — gestion de la scolarité Établissement scolaire — accès local, utilisateurs, thème, photos
    Aucune requête réseau. Tout est stocké dans localStorage du poste.
    Le code secret n'est jamais stocké en clair : seul son empreinte SHA-256
    (avec un sel aléatoire par utilisateur) est conservée.
@@ -232,36 +232,6 @@ window.Auth = (function () {
     return n;
   }
 
-  /* ------------------------------------------------------------ plan 2030 */
-  var K_PLAN = "sgs.plan2030.v1";
-  function planBrut() { return lire(K_PLAN, {}) || {}; }
-  function planMaj(champs) {
-    var p = planBrut();
-    Object.keys(champs || {}).forEach(function (k) {
-      var v = champs[k];
-      if (v == null || String(v).trim() === "") delete p[k]; else p[k] = String(v).trim();
-    });
-    ecrire(K_PLAN, p);
-    return p;
-  }
-  function plan2030() {
-    var p = planBrut();
-    var an = new Date().getFullYear();
-    var debut = parseInt(p.anneeBase, 10) || 2026;
-    var fin = parseInt(p.echeance, 10) || 2030;
-    if (fin <= debut) fin = debut + 1;
-    var reste = Math.max(0, fin - an);
-    var prog = Math.min(100, Math.max(0, Math.round((an - debut) * 100 / (fin - debut))));
-    var emp = parseFloat(String(p.empreinte || "").replace(",", "."));
-    var obj = parseFloat(String(p.objectif || "").replace(",", "."));
-    var red = (isFinite(emp) && emp > 0 && isFinite(obj) && obj > 0) ? Math.round(emp * obj) / 100 : null;
-    return {
-      debut: debut, fin: fin, reste: reste, prog: prog,
-      empreinte: p.empreinte || "", objectif: p.objectif || "", notes: p.notes || "",
-      reduction: red, complet: (red !== null)
-    };
-  }
-
   /* -------------------------------------------------------- redimensionner */
   function redimensionner(file, max, cb) {
     var fr = new FileReader();
@@ -293,6 +263,9 @@ window.Auth = (function () {
     eye: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
     eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 6.2A9.7 9.7 0 0 1 12 6c5.9 0 9.5 6 9.5 6a17 17 0 0 1-2.9 3.6"/><path d="M6.4 7.9A16.6 16.6 0 0 0 2.5 12s3.6 6 9.5 6a9.4 9.4 0 0 0 4-.9"/>',
     sparkle: '<path d="M12 3.2l1.9 4.7 4.7 1.9-4.7 1.9L12 16.4l-1.9-4.7L5.4 9.8l4.7-1.9z"/><path d="M18.4 15.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/>',
+    book: '<path d="M3.5 5.2c2.6-1 5.4-1 8.5.6v13c-3.1-1.6-5.9-1.6-8.5-.6z"/><path d="M20.5 5.2c-2.6-1-5.4-1-8.5.6v13c3.1-1.6 5.9-1.6 8.5-.6z"/>',
+    users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.7-3.3 3.2-5 6-5s5.3 1.7 6 5"/><circle cx="17.5" cy="9.5" r="2.6"/><path d="M16 14.7c2.4.2 4.2 1.8 4.8 4.3"/>',
+    cap: '<path d="M2.6 9.2 12 5.4l9.4 3.8-9.4 3.8z"/><path d="M6.6 11.4v4.2c0 1.5 2.4 2.7 5.4 2.7s5.4-1.2 5.4-2.7v-4.2"/><path d="M21.4 9.6v4.6"/>',
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
     panel: '<rect x="2.5" y="5" width="19" height="11" rx="2"/><path d="M2.5 9.5h19M8.5 5v11M15.5 5v11M12 16v4M8 20h8"/>',
     check: '<path d="M4.5 12.5l5 5 10-11"/>',
@@ -302,32 +275,20 @@ window.Auth = (function () {
     return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[k] || "") + "</svg>";
   }
 
-  /* --- carte « plan 2030 » : données réelles ou repère temporel, jamais de chiffre inventé --- */
-  /* --- objectifs nationaux cités en référence (2030) --- */
-  function objectifsNationaux() {
-    return [
-      { cle: "ges", valeur: "−42 %", horizon: "2030",
-        fr: "Réduction des émissions de gaz à effet de serre",
-        ar: "خفض انبعاثات الغازات الدفيئة" },
-      { cle: "enr", valeur: "52 %", horizon: "2030",
-        fr: "Puissance électrique installée de source renouvelable",
-        ar: "القدرة الكهربائية من مصادر متجددة" },
-      { cle: "conso", valeur: "−20 %", horizon: "2030",
-        fr: "Économie d'énergie",
-        ar: "الاقتصاد في الطاقة" }
-    ];
-  }
-
-  /* --- carte « Plan 2030 » de l'écran de connexion : un chiffre national + un repère temporel --- */
-  function carte2030(st) {
-    var p = plan2030();
-    var o = objectifsNationaux();
+  /* --- carte « année scolaire » de l'écran de connexion : un repère de calendrier --- */
+  function carteEcole() {
+    var now = new Date();
+    var an = now.getFullYear(), m = now.getMonth(); /* 0 = janvier */
+    var debut = (m >= 8) ? an : an - 1;            /* année scolaire ouverte en septembre */
+    var d0 = new Date(debut, 8, 1), d1 = new Date(debut + 1, 6, 30);
+    var prog = Math.min(100, Math.max(0, Math.round((now - d0) * 100 / (d1 - d0))));
+    var reste = Math.max(0, Math.ceil((d1 - now) / (1000 * 60 * 60 * 24 * 30.4)));
     return '<div class="g2-mini">' +
-      '<div class="g2-mini-top"><b><span dir="ltr">' + o[0].valeur + "</span></b>" +
-      '<span class="g2-mini-lbl">خفض انبعاثات الغازات الدفيئة<br>هدف وطني · أفق 2030</span></div>' +
-      '<div class="g2-tl"><i style="width:' + p.prog + '%"></i></div>' +
-      '<div class="g2-mini-foot g2-mini-note"><span dir="rtl">' + p.reste +
-      " سنوات متبقية</span> · المصدر: أهداف وطنية 2030</div>" +
+      '<div class="g2-mini-top"><b class="g2-mini-year"><span dir="ltr">' + debut + " / " + (debut + 1) + "</span></b>" +
+      '<span class="g2-mini-lbl">السنة الدراسية<br>مؤسسة تعليمية</span></div>' +
+      '<div class="g2-tl"><i style="width:' + prog + '%"></i></div>' +
+      '<div class="g2-mini-foot g2-mini-note"><span dir="rtl">' + reste +
+      " أشهر متبقية</span> · شتنبر – يونيو</div>" +
       "</div>";
   }
 
@@ -347,7 +308,7 @@ window.Auth = (function () {
       return {
         pct: pct, admis: admis, total: P.length,
         serie: serie, groupes: codes.length,
-        legende: codes.length + " فوجاً · " + P.length + " متدرباً"
+        legende: codes.length + " فوجاً · " + P.length + " تلميذاً"
       };
     } catch (e) { return null; }
   }
@@ -371,92 +332,104 @@ window.Auth = (function () {
       '<circle cx="' + pts[pts.length - 1][0] + '" cy="' + pts[pts.length - 1][1] + '" r="3" fill="#8ff3d6"/></svg>';
   }
 
-  /* --- scène « énergie solaire » de l'écran de connexion (thème sombre) ---------
-     Chaîne complète : soleil → panneau → batterie → lampe.
-     Le logo de l'établissement est gravé sur le socle de la lampe (filigrane, pas
-     une image collée). Les variables --lvl (lumière) et --batt (batterie) sont
-     pilotées par la saisie : nom = montée de la lumière, mot de passe = charge. */
-  function sceneSolaire() {
+  /* --- scène « salle de classe » de l'écran de connexion (thème sombre) -------
+     Tableau noir, professeur, élèves à leurs pupitres, livres et cahiers.
+     La lumière du jour monte avec la saisie (variable --lvl). */
+  function sceneEcole() {
     return '<div class="g2-scene" id="gScene" aria-hidden="true">' +
       '<svg viewBox="0 0 440 520" preserveAspectRatio="xMidYMid slice" role="presentation">' +
       '<defs>' +
-      '<radialGradient id="scSun" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0" stop-color="#ffe6a8" stop-opacity=".9"/><stop offset="55%" stop-color="#ffc861" stop-opacity=".38"/>' +
-      '<stop offset="100%" stop-color="#ffb43c" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="scPanel" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#16456b"/><stop offset="100%" stop-color="#0a2338"/></linearGradient>' +
-      '<linearGradient id="scMetal" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#46616f"/><stop offset="55%" stop-color="#233743"/><stop offset="100%" stop-color="#13202a"/></linearGradient>' +
-      '<linearGradient id="scShade" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#52707f"/><stop offset="100%" stop-color="#1b2a34"/></linearGradient>' +
-      '<linearGradient id="scCone" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="100%" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>' +
-      '<linearGradient id="scBatt" x1="0" y1="1" x2="0" y2="0">' +
-      '<stop offset="0" stop-color="#0f8a5e"/><stop offset="100%" stop-color="#8ff3d6"/></linearGradient>' +
-      '<radialGradient id="scBulb" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/><stop offset="45%" stop-color="#ffd98a" stop-opacity=".55"/>' +
-      '<stop offset="100%" stop-color="#ffc861" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="scBase" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#2a3d49"/><stop offset="38%" stop-color="#17262f"/><stop offset="100%" stop-color="#0a1319"/></linearGradient>' +
-      '<clipPath id="scClip"><path d="M300 398 L404 398 L416 446 L288 446 Z"/></clipPath>' +
+      '<linearGradient id="scWall" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#0f1d29"/><stop offset="100%" stop-color="#0a141d"/></linearGradient>' +
+      '<linearGradient id="scFloor" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#13232f"/><stop offset="100%" stop-color="#0a121a"/></linearGradient>' +
+      '<linearGradient id="scPane" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#2f6480"/><stop offset="100%" stop-color="#123243"/></linearGradient>' +
+      '<radialGradient id="scDay" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#ffe6a8" stop-opacity=".55"/>' +
+      '<stop offset="100%" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="scDesk" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#2c4657"/><stop offset="100%" stop-color="#172833"/></linearGradient>' +
       '</defs>' +
 
-      /* soleil */
-      '<g class="sc-sun">' +
-      '<circle cx="352" cy="182" r="62" fill="url(#scSun)" opacity=".6"/>' +
-      '<circle cx="352" cy="182" r="19" fill="#ffd98a"/>' +
-      '<g stroke="#ffd98a" stroke-width="1.5" stroke-linecap="round" opacity=".65">' +
-      '<line x1="352" y1="153" x2="352" y2="145"/><line x1="352" y1="211" x2="352" y2="219"/>' +
-      '<line x1="323" y1="182" x2="315" y2="182"/><line x1="381" y1="182" x2="389" y2="182"/>' +
-      '<line x1="332" y1="162" x2="326" y2="156"/><line x1="372" y1="202" x2="378" y2="208"/>' +
-      '<line x1="372" y1="162" x2="378" y2="156"/><line x1="332" y1="202" x2="326" y2="208"/>' +
-      '</g></g>' +
+      /* mur et sol */
+      '<rect width="440" height="520" fill="url(#scWall)"/>' +
+      '<rect y="452" width="440" height="68" fill="url(#scFloor)"/>' +
+      '<path d="M0 452h440" stroke="#22404f" stroke-width="2" opacity=".7"/>' +
 
-      /* circuit d'énergie : soleil → panneau → batterie → lampe */
-      '<g class="sc-flow" fill="none" stroke="#5ee0b4" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 9">' +
-      '<path d="M336 200 C 300 244, 220 250, 158 288"/>' +
-      '<path d="M186 330 C 208 344, 220 346, 240 340"/>' +
-      '<path d="M292 342 C 312 346, 328 356, 342 372"/>' +
+      /* fenêtre : lumière du jour */
+      '<g class="sc-window">' +
+      '<ellipse class="sc-daylight" cx="352" cy="150" rx="128" ry="150" fill="url(#scDay)"/>' +
+      '<rect x="300" y="66" width="118" height="150" rx="8" fill="url(#scPane)" stroke="#3c5a6b" stroke-width="2"/>' +
+      '<path d="M359 66v150M300 141h118" stroke="#3c5a6b" stroke-width="2"/>' +
+      '<rect x="290" y="214" width="138" height="9" rx="4" fill="#2b4453"/>' +
       '</g>' +
 
-      /* panneau solaire */
-      '<g class="sc-panel">' +
-      '<g transform="rotate(-10 124 318)">' +
-      '<rect x="68" y="288" width="112" height="60" rx="4" fill="url(#scPanel)" stroke="#7fd6ff" stroke-opacity=".55" stroke-width="1.4"/>' +
-      '<g stroke="#7fd6ff" stroke-opacity=".3" stroke-width="1">' +
-      '<line x1="96" y1="288" x2="96" y2="348"/><line x1="124" y1="288" x2="124" y2="348"/><line x1="152" y1="288" x2="152" y2="348"/>' +
-      '<line x1="68" y1="308" x2="180" y2="308"/><line x1="68" y1="328" x2="180" y2="328"/>' +
-      '</g></g>' +
-      '<path d="M124 346 L124 372" stroke="#2c4453" stroke-width="4"/>' +
-      '<rect x="102" y="370" width="44" height="6" rx="3" fill="#22333f"/>' +
+      /* tableau noir */
+      '<g class="sc-board">' +
+      '<rect x="24" y="58" width="240" height="150" rx="10" fill="#0f2b26" stroke="#2f5b50" stroke-width="2"/>' +
+      '<rect x="24" y="206" width="240" height="10" rx="4" fill="#24414a"/>' +
+      '<g stroke="#8fe3c0" stroke-width="2" stroke-linecap="round" opacity=".5">' +
+      '<path d="M46 94h84"/><path d="M46 114h122"/><path d="M46 134h66"/><path d="M46 176h132"/>' +
+      '</g>' +
+      '<text x="186" y="118" fill="#ffe6a8" font-family="Ubuntu, sans-serif" font-size="25" font-weight="700" opacity=".9">ABC</text>' +
+      '<g stroke="#ffe6a8" stroke-width="2" opacity=".55" stroke-linecap="round">' +
+      '<path d="M186 168h56"/><path d="M186 182h34"/>' +
+      '</g>' +
       '</g>' +
 
-      /* batterie */
-      '<g class="sc-batt">' +
-      '<rect x="254" y="304" width="28" height="7" rx="3" fill="#2c4453"/>' +
-      '<rect x="240" y="310" width="56" height="68" rx="8" fill="#081c18" stroke="#7ff0cb" stroke-opacity=".5" stroke-width="1.5"/>' +
-      '<rect class="sc-batt-fill" x="245" y="315" width="46" height="58" rx="5" fill="url(#scBatt)"/>' +
-      '<g stroke="#081c18" stroke-opacity=".45" stroke-width="1">' +
-      '<line x1="245" y1="334" x2="291" y2="334"/><line x1="245" y1="354" x2="291" y2="354"/>' +
-      '</g></g>' +
+      /* professeur devant le tableau */
+      '<g class="sc-teacher">' +
+      '<circle cx="300" cy="252" r="14" fill="#e8c9a6"/>' +
+      '<path d="M300 268c-17 0-27 13-29 31l-3 43h64l-3-43c-2-18-12-31-29-31z" fill="#2f5566"/>' +
+      '<path d="M278 290c-13 7-21 18-25 33" stroke="#2f5566" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M274 232c6-9 20-10 27-2" stroke="#1d2b36" stroke-width="7" stroke-linecap="round"/>' +
+      '</g>' +
 
-      /* lampe de bureau, logo gravé dans le socle (aucune plaque rapportée) */
-      '<g class="sc-lamp" transform="translate(-20 0)">' +
-      '<path class="sc-cone" d="M312 340 L382 340 L432 470 L264 470 Z" fill="url(#scCone)"/>' +
-      '<path d="M348 374 C 348 356, 341 344, 350 330" stroke="url(#scMetal)" stroke-width="6" fill="none" stroke-linecap="round"/>' +
-      '<path d="M316 300 L380 300 L396 340 L300 340 Z" fill="url(#scShade)" stroke="#9fb9c6" stroke-opacity=".28" stroke-width="1.2"/>' +
-      '<path d="M300 340 L396 340" stroke="#0b141a" stroke-width="3" opacity=".55"/>' +
-      '<ellipse class="sc-bulbglow" cx="348" cy="342" rx="74" ry="66" fill="url(#scBulb)"/>' +
-      '<circle class="sc-bulb" cx="348" cy="340" r="11" fill="#fff3d2"/>' +
-      /* socle : trapèze légèrement en perspective, même métal que le reste */
-      '<path d="M300 398 L404 398 L416 446 L288 446 Z" fill="url(#scBase)" stroke="#9fb9c6" stroke-opacity=".14" stroke-width="1"/>' +
-      '<path d="M300 398 L404 398" stroke="#cfe6f2" stroke-opacity=".22" stroke-width="1"/>' +
-      '<path d="M292 442 L412 442" stroke="#000" stroke-opacity=".45" stroke-width="2"/>' +
-      /* gravure : creux sombre décalé + trait clair, dans le plan incliné du socle */
-      '<g clip-path="url(#scClip)"><g class="sc-eng" transform="translate(0 424) skewX(-7) translate(0 -424)">' +
-      '<image class="sc-engrave-d" href="assets/img/logo-grave-dark.png" x="314" y="405" width="76" height="36" opacity=".55"/>' +
-      '<image class="sc-engrave" href="assets/img/logo-grave.png" x="314" y="404" width="76" height="36" opacity=".12"/>' +
-      '</g></g>' +
+      /* rangée du fond : deux élèves */
+      '<g class="sc-pupils">' +
+      '<g transform="translate(0 0)">' +
+      '<circle cx="96" cy="330" r="17" fill="#e8c9a6"/>' +
+      '<path d="M79 328c0-13 8-20 17-20s17 7 17 20z" fill="#1d2b36"/>' +
+      '<path d="M96 350c-19 0-30 12-32 30h64c-2-18-13-30-32-30z" fill="#35607a"/>' +
+      '</g>' +
+      '<g transform="translate(96 0)">' +
+      '<circle cx="96" cy="330" r="17" fill="#dcb994"/>' +
+      '<path d="M79 328c0-13 8-20 17-20s17 7 17 20z" fill="#2a3b48"/>' +
+      '<path d="M96 350c-19 0-30 12-32 30h64c-2-18-13-30-32-30z" fill="#2c4f63"/>' +
+      '</g>' +
+      '</g>' +
+
+      /* pupitres du premier rang */
+      '<g class="sc-desks">' +
+      '<rect x="34" y="392" width="168" height="13" rx="5" fill="url(#scDesk)" stroke="#3d5a6b" stroke-width="1"/>' +
+      '<path d="M48 405v40M188 405v40" stroke="#22404f" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="238" y="392" width="168" height="13" rx="5" fill="url(#scDesk)" stroke="#3d5a6b" stroke-width="1"/>' +
+      '<path d="M252 405v40M392 405v40" stroke="#22404f" stroke-width="5" stroke-linecap="round"/>' +
+      '</g>' +
+
+      /* livres et cahiers ouverts sur les pupitres */
+      '<g class="sc-books">' +
+      '<path d="M62 384l30-8 4 12-30 8z" fill="#f2b544" opacity=".92"/>' +
+      '<path d="M96 376l28 8-4 12-28-8z" fill="#e8eff7" opacity=".9"/>' +
+      '<path d="M262 386l34-6 3 11-34 6z" fill="#35d9a4" opacity=".85"/>' +
+      '<path d="M300 380l30 8-3 11-30-8z" fill="#e8eff7" opacity=".9"/>' +
+      '</g>' +
+
+      /* élève du premier rang, de dos, avec son cahier */
+      '<g class="sc-front">' +
+      '<circle cx="128" cy="440" r="19" fill="#e8c9a6"/>' +
+      '<path d="M109 438c0-14 9-22 19-22s19 8 19 22z" fill="#1d2b36"/>' +
+      '<path d="M128 462c-22 0-34 13-36 33h72c-2-20-14-33-36-33z" fill="#3a6b86"/>' +
+      '<path d="M196 486h64l-6 16h-52z" fill="#e8eff7" opacity=".85"/>' +
+      '<path d="M198 488h60" stroke="#b9c9d8" stroke-width="1.5" opacity=".7"/>' +
+      '</g>' +
+
+      /* globe et craie posés sur le pupitre */
+      '<g class="sc-globe">' +
+      '<circle cx="366" cy="378" r="11" fill="#35d9a4" opacity=".85"/>' +
+      '<path d="M355 378h22M366 367v22M358 370c6 5 6 11 0 16" stroke="#0a141d" stroke-width="1.2" opacity=".5" fill="none"/>' +
+      '<path d="M366 389v6M360 396h12" stroke="#8fa6b8" stroke-width="2" stroke-linecap="round"/>' +
       '</g>' +
       '</svg></div>';
   }
@@ -470,16 +443,16 @@ window.Auth = (function () {
       '<section class="g2-visual" aria-hidden="true">' +
       '<div class="g2-photo"></div>' +
       '<div class="g2-veil"></div>' +
-      sceneSolaire() +
+      sceneEcole() +
       '<div class="g2-glass">' +
       '<h1>نظام تدبير الحياة المدرسية</h1>' +
-      '<p class="g2-tagline">مصلحة شؤون المتدربين</p>' +
+      '<p class="g2-tagline">مصلحة شؤون التلاميذ</p>' +
       '<div class="g2-chips">' +
-      '<span class="g2-chip">' + ic("sun") + " طاقة شمسية</span>" +
-      '<span class="g2-chip">' + ic("wind") + " طاقة ريحية</span>" +
-      '<span class="g2-chip">' + ic("grid") + " شبكة ذكية</span>" +
+      '<span class="g2-chip">' + ic("book") + " قاعات الدراسة</span>" +
+      '<span class="g2-chip">' + ic("users") + " التلاميذ</span>" +
+      '<span class="g2-chip">' + ic("cap") + " الدراسة والامتحانات</span>" +
       "</div></div>" +
-      carte2030(st) +
+      carteEcole() +
       "</section>";
 
     var oeil =
@@ -522,7 +495,7 @@ window.Auth = (function () {
         ? "كلمة المرور لا تُخزَّن كنص صريح: تُحفظ بصمة SHA-256 مع ملح خاص بكل حساب على هذا الجهاز."
         : "الدخول محلي فقط وبدون إنترنت. الحسابات والبيانات تبقى على هذا الجهاز.") + "</p>" +
       (stockageOk() ? "" : '<p class="g2-warn">' + ic("info") + "هذا المتصفح يرفض التخزين المحلي: الحساب والتعديلات لن تُحفظ بعد الإغلاق.</p>") +
-      '<div class="g2-foot">Établissement de formation professionnelle · application autonome</div>' +
+      '<div class="g2-foot">Établissement scolaire · application autonome</div>' +
       "</section>";
 
     var wrap = document.createElement("div");
@@ -534,7 +507,7 @@ window.Auth = (function () {
     document.body.appendChild(wrap);
     document.body.classList.add("gated");
 
-    /* --- scène solaire : lumière et batterie suivent la saisie --- */
+    /* --- scène de classe : la lumière du jour suit la saisie --- */
     var scene = wrap.querySelector("#gScene");
     var champNom = wrap.querySelector("#gNom");
     var champCode = wrap.querySelector("#gCode");
@@ -543,14 +516,11 @@ window.Auth = (function () {
       if (!scene) return;
       var n = (champNom && champNom.value ? champNom.value.length : 0);
       var c = (champCode && champCode.value ? champCode.value.length : 0);
-      scene.style.setProperty("--lvl", String(0.10 + Math.min(1, n / 8) * 0.32));
-      scene.style.setProperty("--batt", String(Math.min(1, c / 8)));
+      scene.style.setProperty("--lvl", String(0.10 + Math.min(1, (n + c) / 10) * 0.85));
     }
-    /* La scène repart toujours de zéro : la batterie se remplit à l'ouverture du
-       formulaire, même quand le navigateur préremplit les champs sans émettre
-       d'événement « input » (cas après une déconnexion). */
+    /* La scène repart toujours de zéro, même quand le navigateur préremplit les
+       champs sans émettre d'événement « input » (cas après une déconnexion). */
     if (scene) {
-      scene.style.setProperty("--batt", "0");
       scene.style.setProperty("--lvl", "0.10");
       scene.classList.remove("lit");
     }
@@ -680,7 +650,6 @@ window.Auth = (function () {
     libelleTheme: libelleTheme, THEMES: THEMES,
     cle: cle, photoDe: photoDe, poserPhoto: poserPhoto,
     surchargeDe: surchargeDe, enregistrerSurcharge: enregistrerSurcharge, appliquerSurcharges: appliquerSurcharges,
-    redimensionner: redimensionner, sha256: sha256, ic: ic, ecran: ecran, stockageOk: stockageOk,
-    plan2030: plan2030, planBrut: planBrut, planMaj: planMaj, objectifsNationaux: objectifsNationaux
+    redimensionner: redimensionner, sha256: sha256, ic: ic, ecran: ecran, stockageOk: stockageOk
   };
 })();

@@ -39,7 +39,7 @@
 
   var UI = {
     flash: "", flashType: "",
-    imp: { cible: "stagiaires", fichier: "", feuille: "", entetes: [], rows: [], mapping: {}, resultat: null, enCours: false, erreur: "" },
+    imp: { cible: "élèves", fichier: "", feuille: "", entetes: [], rows: [], mapping: {}, resultat: null, enCours: false, erreur: "" },
     docs: { enCours: false }
   };
 
@@ -84,7 +84,7 @@
     /* filières */
     h += '<div class="card"><div class="card-head"><h3>Filières</h3><span class="hint">' + E.filieres().length + "</span></div>" +
       '<p class="dim" style="margin:0 0 12px">Le code court (SES, EE…) est celui qui apparaît dans les groupes et les listes. ' +
-      "Il sert aussi à classer les stagiaires importés.</p>";
+      "Il sert aussi à classer les élèves importés.</p>";
     if (E.filieres().length) {
       h += '<table class="mini"><thead><tr><th>Code</th><th>Libellé</th><th></th></tr></thead><tbody>' +
         E.filieres().map(function (f) {
@@ -94,8 +94,8 @@
     } else {
       h += '<div class="empty"><b>Aucune filière</b>Ajoutez au moins une filière pour classer les groupes.</div>';
     }
-    h += '<div class="et-inline"><input type="text" id="etFilCode" placeholder="Code (ex. SES)" maxlength="8">' +
-      '<input type="text" id="etFilLib" placeholder="Libellé (ex. Systèmes Energie Solaire)" maxlength="70">' +
+    h += '<div class="et-inline"><input type="text" id="etFilCode" placeholder="Code (ex. SM)" maxlength="8">' +
+      '<input type="text" id="etFilLib" placeholder="Libellé (ex. Sciences Mathématiques)" maxlength="70">' +
       '<button class="btn" data-etab-act="fil-add">Ajouter la filière</button></div></div>';
 
     /* groupes */
@@ -157,8 +157,8 @@
      ====================================================================== */
   var CIBLES = {
     stagiaires: {
-      titre: "Stagiaires",
-      desc: "Une ligne par stagiaire : nom, prénom, CIN, code Massar, groupe, filière… Les personnes importées rejoignent " +
+      titre: "Élèves",
+      desc: "Une ligne par élève : nom, prénom, CIN, code Massar, groupe, filière… Les personnes importées rejoignent " +
         "les effectifs, la recherche, les groupes et le tableau de bord.",
       champs: [
         { k: "nom", l: "Nom", req: true, test: /(^|\W)nom|name|famille/i },
@@ -180,7 +180,7 @@
     },
     absences: {
       titre: "Absences",
-      desc: "Une ligne par absence : stagiaire, groupe, date, nombre d'heures ou créneaux, motif. Les lignes importées " +
+      desc: "Une ligne par absence : élève, groupe, date, nombre d'heures ou créneaux, motif. Les lignes importées " +
         "alimentent la feuille d'absence et les taux par groupe.",
       champs: [
         { k: "nom", l: "Nom et prénom", req: true, test: /nom|stagiaire|name|él[eè]ve|eleve/i },
@@ -194,7 +194,7 @@
     },
     emploi: {
       titre: "Emploi du temps",
-      desc: "Une ligne par séance : groupe, date, créneau, module, formateur, salle. L'emploi du temps importé remplace " +
+      desc: "Une ligne par séance : groupe, date, créneau, module, enseignant, salle. L'emploi du temps importé remplace " +
         "celui de la démonstration et fournit les séances prévues des taux d'absence.",
       champs: [
         { k: "groupe", l: "Groupe", req: true, test: /groupe|classe|section|grp/i },
@@ -205,7 +205,7 @@
         { k: "debut", l: "Heure de début", test: /d[eé]but|^de\b|start|from/i },
         { k: "fin", l: "Heure de fin", test: /^fin|^à\b|end|^to\b/i },
         { k: "module", l: "Module", test: /module|mati[eè]re|discipline/i },
-        { k: "formateur", l: "Formateur", test: /formateur|prof|enseignant|intervenant/i },
+        { k: "enseignant", l: "Enseignant", test: /formateur|prof|enseignant|intervenant/i },
         { k: "salle", l: "Salle", test: /salle|local|room/i },
         { k: "type", l: "Type (Cours, TP…)", test: /^type|nature|modalit/i }
       ]
@@ -466,7 +466,7 @@
         "</tbody></table>";
     }
     h += '<div class="hstack" style="margin-top:14px">' +
-      (r.cible === "stagiaires" ? '<a class="btn primary" href="#recherche">Voir dans la recherche</a><a class="btn" href="#effectifs">Effectifs</a>' : "") +
+      (r.cible === "élèves" ? '<a class="btn primary" href="#recherche">Voir dans la recherche</a><a class="btn" href="#effectifs">Effectifs</a>' : "") +
       (r.cible === "absences" ? '<a class="btn primary" href="#absences">Feuille d\'absence</a><a class="btn" href="#tauxabs">Taux par groupe</a>' : "") +
       (r.cible === "groupes" ? '<a class="btn primary" href="#etablissement">Réglages des groupes</a>' : "") +
       '<button class="btn" data-etab-act="nouvel-import">Importer un autre fichier</button>' +
@@ -503,7 +503,7 @@
     var motifs = {}, gardes = [], ignores = 0;
     function ignorer(m) { motifs[m] = (motifs[m] || 0) + 1; ignores++; }
 
-    if (imp.cible === "stagiaires") {
+    if (imp.cible === "élèves") {
       var cles = {};
       function cle(p) {
         var c = String(p.cin || "").trim().toUpperCase(), m = String(p.massar || "").trim().toUpperCase();
@@ -605,7 +605,7 @@
       message = gardes.length + " séance(s) importée(s) sur " + ds.edt.semaines.length + " semaine(s) et " +
         ds.edt.groupes.length + " groupe(s). L'emploi du temps remplace celui de la démonstration et alimente " +
         "les séances prévues des taux d'absence.";
-    } else if (imp.cible === "stagiaires") {
+    } else if (imp.cible === "élèves") {
       var nouveaux = 0, vusG = {};
       gardes.forEach(function (x) {
         if (!x.groupe || vusG[x.groupe]) return;
@@ -614,7 +614,7 @@
           if (E.ajouterGroupe(x.groupe, x.filiere || "", x.annee || "1")) nouveaux++;
         }
       });
-      message = gardes.length + " stagiaire(s) ajouté(s) aux effectifs. Ils apparaissent dans la recherche, les groupes et le tableau de bord." +
+      message = gardes.length + " élève(s) ajouté(s) aux effectifs. Ils apparaissent dans la recherche, les groupes et le tableau de bord." +
         (nouveaux ? " " + nouveaux + " nouveau(x) groupe(s) ajouté(s) aux réglages." : "");
     } else {
       message = gardes.length + " absence(s) ajoutée(s) à la feuille d'absence et aux taux par groupe.";
@@ -759,7 +759,7 @@
         var nom = (document.getElementById("etNewNom") || {}).value, an = (document.getElementById("etNewAnnee") || {}).value;
         if (!nom || !nom.trim()) { flash("Indiquez le nom du nouvel établissement.", "err"); rendre(); return; }
         E.creer({ nom: nom, annee: an || "2026/2027" });
-        UI.imp = { cible: "stagiaires", fichier: "", feuille: "", entetes: [], rows: [], mapping: {}, resultat: null, enCours: false, erreur: "" };
+        UI.imp = { cible: "élèves", fichier: "", feuille: "", entetes: [], rows: [], mapping: {}, resultat: null, enCours: false, erreur: "" };
         flash("Établissement créé et ouvert : « " + nom.trim() + " ».");
         if (window.SGS && window.SGS.recharger) window.SGS.recharger(); else rendre();
         return;

@@ -1,5 +1,5 @@
 /* ===========================================================================
-   SGS ASRI — gestion de la scolarité Établissement de formation professionnelle 2026/2027 — interface
+   SGS ASRI — gestion de la scolarité Établissement scolaire 2026/2027 — interface
    Application autonome : aucune requête réseau, aucune bibliothèque externe.
    Aucune donnée n'est livrée avec l'application : l'établissement se crée au
    premier lancement, puis se remplit par les fichiers importés.
@@ -12,7 +12,7 @@
   var DB = window.DB || { personnes: [], candidatures: [], abandons: [], laureats: [],
     internat: [], internatMensuel: [], doublons: [], controle: [], meta: {} };
 
-  var P = DB.personnes || [];        // personnes de l'année (stagiaires admis + Bac Pro)
+  var P = DB.personnes || [];        // personnes de l'année (élèves admis + baccalauréat)
   var C = DB.candidatures || [];     // candidatures non admises (DONNEES)
   var S = DB.abandons || [];         // sortants / abandons
   var L = DB.laureats || [];         // lauréats 2021-2025 (nominatif)
@@ -30,8 +30,8 @@
       return;
     }
     EFF = {
-      stagiaires: P.filter(function (p) { return p.type !== "Bac Pro"; }).length,
-      bacpro: P.filter(function (p) { return p.type === "Bac Pro"; }).length,
+      stagiaires: P.filter(function (p) { return p.type !== "Bac"; }).length,
+      bacpro: P.filter(function (p) { return p.type === "Bac"; }).length,
       internes: P.filter(function (p) { return p.internat && norm(p.internat) !== "non"; }).length
     };
   }
@@ -98,7 +98,7 @@
   REC = [];
   P.forEach(function (p, pi) {
     REC.push(rec({
-      pidx: pi, scope: "Stagiaire", nom: p.nom, prenom: p.prenom, nomAr: p.nomAr, prenomAr: p.prenomAr,
+      pidx: pi, scope: "Élève", nom: p.nom, prenom: p.prenom, nomAr: p.nomAr, prenomAr: p.prenomAr,
       cin: p.cin, massar: p.massar, email: p.email, tel: p.tel, telTuteur: p.telTuteur,
       genre: p.genre, filiere: p.filiere, groupe: p.groupe, annee: p.annee, promo: "",
       type: p.type, cursus: p.cursus, internat: p.internat, chambre: p.chambre,
@@ -140,7 +140,7 @@
   });
   L.forEach(function (l) {
     REC.push(rec({
-      scope: "Lauréat", nom: l.nom, prenom: l.prenom, nomAr: "", prenomAr: "",
+      scope: "Diplômé", nom: l.nom, prenom: l.prenom, nomAr: "", prenomAr: "",
       cin: l.cin, massar: l.massar, email: l.email, tel: l.tel, telTuteur: "",
       genre: l.genre, filiere: l.filiere, groupe: "", annee: "", promo: l.promo,
       type: l.type, cursus: "", internat: "", chambre: "",
@@ -197,7 +197,7 @@
       .join("").toUpperCase().slice(0, 5);
   }
   function scopeTag(s) {
-    var c = { Stagiaire: "green", Candidat: "blue", Sortant: "red", Lauréat: "violet" }[s] || "";
+    var c = { Élève: "green", Candidat: "blue", Sortant: "red", Diplômé: "violet" }[s] || "";
     return '<span class="tag ' + c + '">' + esc(s) + "</span>";
   }
 
@@ -225,10 +225,10 @@
     { group: "Personnes", items: [
       { id: "effectifs", label: "Effectifs 2026/2027", icon: "users", count: fmt(P.length) },
       { id: "groupes", label: "Groupes", icon: "grid", count: String(Object.keys(P.reduce(function (a, p) { if (p.groupe) a[p.groupe] = 1; return a; }, {})).length) },
-      { id: "admis", label: "Stagiaires admis", icon: "list", count: fmt(EFF.stagiaires || 0) },
-      { id: "bacpro", label: "Bac Pro", icon: "cap", count: fmt(EFF.bacpro || 0) },
+      { id: "admis", label: "Élèves admis", icon: "list", count: fmt(EFF.stagiaires || 0) },
+      { id: "bacpro", label: "Baccalauréat", icon: "cap", count: fmt(EFF.bacpro || 0) },
       { id: "sortants", label: "Sortants", icon: "door", count: fmt(S.length) },
-      { id: "laureats", label: "Lauréats", icon: "medal", count: fmt(L.length) }
+      { id: "laureats", label: "Diplômés", icon: "medal", count: fmt(L.length) }
     ] },
     { group: "Vie scolaire", items: [
       { id: "internat", label: "Internat", icon: "bed", count: fmt(EFF.internes || 0) },
@@ -236,9 +236,9 @@
       { id: "absences", label: "Feuille d'absence", icon: "calendar" },
       { id: "tauxabs", label: "Absences — taux", icon: "shield", count: ((window.ABSENCES_DATA || {}).groupes ? Object.keys(window.ABSENCES_DATA.groupes).length : 0) || "" },
       { id: "sante", label: "Santé scolaire", icon: "shield" },
-      { id: "stage", label: "Stage", icon: "door" },
+      { id: "stage", label: "Stages et sorties", icon: "door" },
       { id: "emploi", label: "Emploi du temps", icon: "calendar", count: String(((window.EDT_DATA || {}).semaines || []).length) },
-      { id: "programme", label: "Programme de formation", icon: "cap" },
+      { id: "programme", label: "Programme scolaire", icon: "cap" },
       { id: "certificats", label: "Certificats & attestations", icon: "cap" },
       { id: "actualites", label: "Actualités & vie scolaire", icon: "grid" }
     ] },
@@ -252,7 +252,6 @@
       { id: "documents", label: "Documents", icon: "copy" }
     ] },
     { group: "Compte", items: [
-      { id: "plan2030", label: "Plan 2030", icon: "leaf" },
       { id: "utilisateurs", label: "Utilisateurs & accès", icon: "shield" }
     ] }
   ];
@@ -299,30 +298,29 @@
 
   var TITLES = {
     dashboard: ["Tableau de bord", "Effectifs 2026/2027 de l'établissement, calculés à partir des données de l'application."],
-    recherche: ["Recherche d'un stagiaire", "Nom, nom en arabe, CIN, code Massar, téléphone, e-mail, groupe ou filière."],
+    recherche: ["Recherche d'un élève", "Nom, nom en arabe, CIN, code Massar, téléphone, e-mail, groupe ou filière."],
     groupes: ["Groupes", "Les groupes de l'année, avec export Word et PDF de chaque liste."],
     groupe: ["Groupe", "Liste du groupe, export Word et PDF."],
-    effectifs: ["Effectifs 2026/2027", "Les " + fmt(P.length) + " personnes de l'année : stagiaires admis et élèves de Bac Pro."],
-    admis: ["Stagiaires admis", "Stagiaires inscrits en 2026/2027, hors élèves de Bac Pro et hors sortants."],
-    bacpro: ["Bac Pro — Lycée Al Manar", "Élèves qui suivent uniquement les matières professionnelles dans l'établissement."],
+    effectifs: ["Effectifs 2026/2027", "Les " + fmt(P.length) + " personnes de l'année : élèves admis et élèves de Baccalauréat."],
+    admis: ["Élèves admis", "Élèves inscrits en 2026/2027, hors élèves de Baccalauréat et hors sortants."],
+    bacpro: ["Baccalauréat — Lycée Al Manar", "Élèves inscrits au baccalauréat dans l'établissement."],
     sortants: ["Sortants", "Abandons et départs signalés, exclus des effectifs."],
-    laureats: ["Lauréats 2021-2025", "Base nominative des diplômés."],
+    laureats: ["Diplômés 2021-2025", "Base nominative des diplômés."],
     internat: ["Internat", "Internes reconnus dans la base et présence mois par mois."],
     absences: ["Feuille d'absence hebdomadaire", "Une page A4 par groupe et par semaine, export Word et PDF."],
-    tauxabs: ["Absences — taux par groupe", "Heures d'absence non justifiée, taux par groupe, par filière et par année, et détail par stagiaire."],
+    tauxabs: ["Absences — taux par groupe", "Heures d'absence non justifiée, taux par groupe, par filière et par année, et détail par élève."],
     internes: ["Liste des internes", "Internes par groupe, export Word et PDF."],
     sante: ["Santé scolaire", "Registre des visites tenu à la main, export Word et PDF."],
-    stage: ["Stage — avancement et registre", "Jauges par groupe, entreprises et villes, registre détaillé, export Word et PDF."],
-    emploi: ["Emploi du temps", "Vue générale de la semaine, tableau par groupe, recherche par module, groupe ou formateur."],
-    programme: ["Programme de formation", "Modules et durées par filière et par année, croisés avec les groupes de l'emploi du temps, export Word et PDF."],
+    stage: ["Stages et sorties — avancement et registre", "Jauges par groupe, lieux et organismes, registre détaillé, export Word et PDF."],
+    emploi: ["Emploi du temps", "Vue générale de la semaine, tableau par groupe, recherche par module, groupe ou enseignant."],
+    programme: ["Programme scolaire", "Modules et durées par filière et par année, croisés avec les groupes de l'emploi du temps, export Word et PDF."],
     certificats: ["Certificats & attestations", "Attestation de scolarité d'après le modèle de l'établissement, Word et PDF."],
     actualites: ["Actualités et vie scolaire", "Publications internes saisies à la main."],
     doublons: ["Doublons", "Personnes présentes dans deux fichiers sources."],
-    plan2030: ["Plan 2030", "Bilan carbone et objectifs de réduction : les champs restent vides tant que les chiffres réels ne sont pas saisis."],
     utilisateurs: ["Utilisateurs & accès", "Comptes de ce poste, photo de profil, thème clair ou sombre. Tout reste en local."],
     controle: ["Contrôle de la fusion", "Ce que la fusion garantit, et ce qu'elle ne garantit pas."],
     etablissement: ["Établissement & réglages", "Nom, année scolaire, filières et groupes de l'établissement ouvert. Chaque établissement a ses propres données."],
-    import: ["Import Excel", "Importer les fichiers de l'établissement (absences, stagiaires, groupes), avec correspondance des colonnes et aperçu."],
+    import: ["Import Excel", "Importer les fichiers de l'établissement (absences, élèves, groupes), avec correspondance des colonnes et aperçu."],
     documents: ["Documents", "Emplois du temps, listes imprimées et maquettes déposés en Word, PDF ou image : conservés, consultables, téléchargeables."]
   };
 
@@ -454,12 +452,12 @@
 
     var demo = !window.ETAB || ETAB.profil().demo;
     var kpis = [
-      { label: "Effectif 2026/2027", value: fmt(n), sub: (EFF.stagiaires || 0) + " stagiaires + " + (EFF.bacpro || 0) + " Bac Pro", cls: "green" },
-      { label: "Stagiaires admis", value: fmt(EFF.stagiaires || 0), sub: "inscrits cette année", cls: "" },
-      { label: "Élèves de Bac Pro", value: fmt(EFF.bacpro || 0), sub: demo ? "Lycée Al Manar" : "matières professionnelles", cls: "warn" },
+      { label: "Effectif 2026/2027", value: fmt(n), sub: (EFF.stagiaires || 0) + " élèves + " + (EFF.bacpro || 0) + " Baccalauréat", cls: "green" },
+      { label: "Élèves admis", value: fmt(EFF.stagiaires || 0), sub: "inscrits cette année", cls: "" },
+      { label: "Élèves de Baccalauréat", value: fmt(EFF.bacpro || 0), sub: demo ? "Lycée Al Manar" : "section baccalauréat", cls: "warn" },
       { label: "Filles", value: fmt(filles), sub: pct(filles, n) + " de l'effectif", cls: "" },
       { label: "Internes", value: fmt(internes), sub: pct(internes, n) + " de l'effectif", cls: "violet" },
-      { label: "Lauréats" + (PROMOS.length ? " " + String(PROMOS[0]) + "-2026" : ""), value: fmt(L.length + (L.length ? (promo2026 || 0) : 0)), sub: fmt(L.length) + " fiches nominatives", cls: "green" }
+      { label: "Diplômés" + (PROMOS.length ? " " + String(PROMOS[0]) + "-2026" : ""), value: fmt(L.length + (L.length ? (promo2026 || 0) : 0)), sub: fmt(L.length) + " fiches nominatives", cls: "green" }
     ];
 
     var html = '<div class="grid kpis">' + kpis.map(function (k) {
@@ -477,7 +475,7 @@
     /* filières */
     html += '<div class="card span-4"><div class="card-head"><h3>Effectif par filière</h3><span class="hint">' + fmt(n) + " personnes</span></div>" +
       bars(fil.map(function (f) {
-        return { label: shortFil(f.label) + " · " + f.label.replace(/\s*\(.*\)/, "").replace("Bac Pro", "Lycée Al Manar"), value: f.value };
+        return { label: shortFil(f.label) + " · " + f.label.replace(/\s*\(.*\)/, "").replace("Bac", "Lycée Al Manar"), value: f.value };
       }), n) + "</div>";
 
     /* années */
@@ -486,7 +484,7 @@
         '<div class="bar-track"><div class="bar-fill alt" style="width:' + (a.value / n * 100).toFixed(1) + '%"></div></div></div>' +
         '<div class="bar-value">' + fmt(a.value) + "<small>" + pct(a.value, n) + "</small></div></div>";
     }).join("");
-    html += '<div class="card span-4"><div class="card-head"><h3>Par année d\'études</h3><span class="hint">Bac Pro inclus</span></div>' +
+    html += '<div class="card span-4"><div class="card-head"><h3>Par année d\'études</h3><span class="hint">Bac inclus</span></div>' +
       '<div class="bars">' + annRows + "</div>" +
       '<div class="stat-row" style="margin-top:16px;grid-template-columns:repeat(3,1fr)">' +
       '<div class="stat"><div class="l">Filles 1re</div><div class="v">' + fmt(annees[0].filles) + "</div></div>" +
@@ -506,7 +504,7 @@
         '<div class="donut-wrap">' + donut([{ label: "Internes", value: internes, color: "#35d9a4" }, { label: "Externes", value: n - internes, color: "#2b3b4b" }], n, "EFFECTIF") +
         legend([{ label: "Internes", value: internes, color: "#35d9a4" }, { label: "Externes", value: n - internes, color: "#2b3b4b" }], n) + "</div>" +
         '<p class="dim" style="font-size:11.5px;margin:12px 0 8px">Aucune liste d\'internat importée pour cet établissement : ' +
-        "les internes sont comptés d'après la colonne « Internat » du fichier des stagiaires.</p></div>";
+        "les internes sont comptés d'après la colonne « Internat » du fichier des élèves.</p></div>";
     } else {
     html += '<div class="card span-5"><div class="card-head"><h3>Internat et externat</h3><span class="hint">jeu de démonstration</span></div>' +
       '<div class="donut-wrap">' + donut([{ label: "Internes", value: internes, color: "#35d9a4" }, { label: "Externes", value: n - internes, color: "#2b3b4b" }], n, "EFFECTIF") +
@@ -526,7 +524,7 @@
 
     /* lauréats */
     var promItems = promo.map(function (p) { return { label: p.label, value: p.value }; });
-    if (demo) html += '<div class="card span-5"><div class="card-head"><h3>Lauréats par promotion</h3><span class="hint">2021-2025 nominatifs</span></div>' +
+    if (demo) html += '<div class="card span-5"><div class="card-head"><h3>Diplômés par promotion</h3><span class="hint">2021-2025 nominatifs</span></div>' +
       bars(promItems, 0, "alt") +
       (promo2026 ? '<p class="dim" style="font-size:11.5px;margin:12px 0 0">2026 : <b style="color:var(--muted)">' + fmt(promo2026) + "</b> diplômés, sans détail nominatif dans le classeur.</p>" : "") +
       "</div>";
@@ -535,13 +533,13 @@
     if (demo) html += '<div class="card span-12"><div class="card-head"><h3>Lieu de naissance par région</h3><span class="hint">' +
       fmt(regTotal) + " personnes nées au Maroc sur " + fmt(n) + "</span></div>" +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 34px">' + bars(reg.slice(0, 6)) + bars(reg.slice(6), 0, "alt") + "</div>" +
-      '<p class="dim" style="font-size:11.5px;margin:14px 0 0">Découpage par région administrative à partir de la colonne « Ville Naissance ». Cas particuliers (naissances hors Maroc, Bac Pro non renseigné) détaillés dans l\'onglet Contrôle.</p></div>';
+      '<p class="dim" style="font-size:11.5px;margin:14px 0 0">Découpage par région administrative à partir de la colonne « Ville Naissance ». Cas particuliers (naissances hors Maroc, Bac non renseigné) détaillés dans l\'onglet Contrôle.</p></div>';
 
     html += "</div>";
 
     /* note de périmètre */
     html += '<div class="note" style="margin-top:16px">' + icon("shield") +
-      "<div><b>Périmètre des chiffres.</b> Les " + fmt(n) + " personnes de 2026/2027 sont les " + fmt(EFF.stagiaires || 0) + " stagiaires admis et les " + fmt(EFF.bacpro || 0) + " élèves de Bac Pro. Les " + fmt(S.length) + " sortants et les " + fmt(C.length) + " candidats non admis ne sont pas comptés dans les effectifs. Les " + fmt(L.length) + " lauréats des promotions précédentes et l'historique 2019-2026 sont un autre périmètre : ils ne s'additionnent pas aux " + fmt(n) + ".</div></div>";
+      "<div><b>Périmètre des chiffres.</b> Les " + fmt(n) + " personnes de 2026/2027 sont les " + fmt(EFF.stagiaires || 0) + " élèves admis et les " + fmt(EFF.bacpro || 0) + " élèves de Bac. Les " + fmt(S.length) + " sortants et les " + fmt(C.length) + " candidats non admis ne sont pas comptés dans les effectifs. Les " + fmt(L.length) + " diplômés des promotions précédentes et l'historique 2019-2026 sont un autre périmètre : ils ne s'additionnent pas aux " + fmt(n) + ".</div></div>";
 
     return html;
   }
@@ -591,7 +589,7 @@
     var h = '<div class="toolbar">';
     if (!opts.noScope) {
       h += '<select data-f="scope"><option value="">Tous les périmètres</option>' +
-        optSel(["Stagiaire", "Candidat", "Sortant", "Lauréat"], f.scope) + "</select>";
+        optSel(["Élève", "Candidat", "Sortant", "Diplômé"], f.scope) + "</select>";
     }
     h += '<select data-f="filiere"><option value="">Toutes les filières</option>' + optSel(FILIERES, f.filiere) + "</select>";
     h += '<select data-f="annee"><option value="">Toutes les années</option>' +
@@ -763,7 +761,7 @@
     html += '<p class="count-line">' + (state.q || Object.keys(state.f).some(function (k) { return state.f[k]; })
       ? "<b>" + fmt(rows.length) + "</b> résultat" + (rows.length > 1 ? "s" : "")
       : "Saisissez un nom, un CIN, un code Massar, un téléphone ou un e-mail pour chercher parmi <b>" + fmt(TOTAL_REC) + "</b> fiches") +
-      (rows.length ? '<span class="sep">·</span>' + fmt(P.length) + " stagiaires et élèves · " + fmt(C.length) + " candidats non admis · " + fmt(S.length) + " sortants · " + fmt(L.length) + " lauréats" : "") + "</p>";
+      (rows.length ? '<span class="sep">·</span>' + fmt(P.length) + " élèves et élèves · " + fmt(C.length) + " candidats non admis · " + fmt(S.length) + " sortants · " + fmt(L.length) + " diplômés" : "") + "</p>";
 
     if (!rows.length) {
       html += '<div class="table-wrap"><div class="empty"><b>Aucun résultat</b>Vérifiez l\'orthographe, ou essayez « Tous les champs » : la recherche ignore les accents et la casse.</div></div>';
@@ -797,11 +795,11 @@
 
   function viewEffectifs(kind) {
     var base = P;
-    if (kind === "admis") base = P.filter(function (p) { return p.cursus !== "Bac Pro"; });
+    if (kind === "admis") base = P.filter(function (p) { return p.cursus !== "Bac"; });
     var rows = base.map(function (p) {
-      return REC.filter(function (r) { return r.scope === "Stagiaire" && r.cin === p.cin && r.massar === p.massar; })[0];
+      return REC.filter(function (r) { return r.scope === "Élève" && r.cin === p.cin && r.massar === p.massar; })[0];
     }).filter(Boolean);
-    if (!rows.length) rows = REC.filter(function (r) { return r.scope === "Stagiaire"; });
+    if (!rows.length) rows = REC.filter(function (r) { return r.scope === "Élève"; });
 
     var f = state.f;
     var filtered = rows.filter(function (r) {
@@ -849,7 +847,7 @@
   function viewBacPro() {
     var rows = DB.bacpro || [];
     var html = '<div class="note" style="margin-bottom:14px">' + icon("shield") +
-      "<div><b>Périmètre.</b> Ces " + rows.length + " élèves suivent uniquement les matières professionnelles à l'établissement. Ils ne sont pas des stagiaires : ils figurent dans l'effectif 2026/2027 et dans l'onglet Recherche, mais pas dans les listes d'admis. Leurs fichiers ne contiennent ni e-mail ni CIN ; les fiches tuteur sont jointes par code Massar.</div></div>";
+      "<div><b>Périmètre.</b> Ces " + rows.length + " élèves suivent la section baccalauréat de l'établissement. Ils figurent dans l'effectif 2026/2027 et dans l'onglet Recherche, mais pas dans les listes d'admis. Leurs fichiers ne contiennent ni e-mail ni CIN ; les fiches tuteur sont jointes par code Massar.</div></div>";
     html += '<div class="table-wrap"><div class="table-scroll"><table><thead><tr>' +
       "<th>Section</th><th>Élève (arabe)</th><th>Code Massar</th><th>Naissance</th><th>Sexe</th><th>Tuteur</th><th>Téléphone tuteur</th><th>Profession</th>" +
       "</tr></thead><tbody>" + rows.map(function (r) {
@@ -916,7 +914,7 @@
       '<select data-f="sexe"><option value="">Les deux sexes</option>' + optSel(["Féminin", "Masculin"], state.tf.sexe) + "</select>" +
       '<span class="spacer"></span><button class="btn" data-reset="1">Réinitialiser</button></div>';
 
-    html += '<p class="count-line"><b>' + fmt(rows.length) + "</b> lauréat" + (rows.length > 1 ? "s" : "") +
+    html += '<p class="count-line"><b>' + fmt(rows.length) + "</b> diplômé" + (rows.length > 1 ? "s" : "") +
       '<span class="sep">·</span>base nominative des promotions ' + (PROMOS.length ? String(PROMOS[0]) + " à " + String(PROMOS[PROMOS.length - 1]) : "précédentes") + "</p>";
 
     html += '<div class="table-wrap"><div class="table-scroll"><table><thead><tr>' +
@@ -978,7 +976,7 @@
       return '<a class="card group-card" href="#groupe/' + esc(c) + '">' +
         '<div class="gc-top"><span class="gc-code">' + esc(c) + '</span><span class="tag">' + esc(annee) + "</span></div>" +
         '<div class="gc-fil">' + esc(shortFil(fil)) + " · " + esc(fil.replace(/\s*\(.*\)/, "")) + "</div>" +
-        '<div class="gc-num"><b>' + fmt(rows.length) + "</b> " + (/Bac Pro/i.test(fil) ? "élèves" : "stagiaires") +
+        '<div class="gc-num"><b>' + fmt(rows.length) + "</b> " + (/Bac/i.test(fil) ? "élèves" : "élèves") +
         '<span class="dim"> · ' + f + " F · " + (rows.length - f) + " G</span></div></a>";
     }).join("") + "</div>";
     return html;
@@ -986,9 +984,9 @@
 
   function viewGroupe(code) {
     var rows = groupRows(code);
-    if (!rows.length) return '<div class="empty"><b>Groupe inconnu</b>Aucun stagiaire ne porte ce groupe.</div>';
+    if (!rows.length) return '<div class="empty"><b>Groupe inconnu</b>Aucun élève ne porte ce groupe.</div>';
     var fil = rows[0].filiere || "", annee = rows[0].annee || "";
-    var isBac = /Bac Pro/i.test(fil);
+    var isBac = /Bac/i.test(fil);
     var f = rows.filter(function (p) { return /^f/i.test(p.genre); }).length;
     var hasId = rows.some(function (p) { return p.cin || p.massar; });
 
@@ -1027,14 +1025,14 @@
   function buildGroupDoc(code) {
     var rows = groupRows(code);
     var fil = rows[0].filiere || "", annee = rows[0].annee || "";
-    var isBac = /Bac Pro/i.test(fil);
+    var isBac = /Bac/i.test(fil);
     var hasCin = rows.some(function (p) { return p.cin; });
     var hasMassar = rows.some(function (p) { return p.massar; });
     var hasLatin = rows.some(function (p) { return /[A-Za-z]/.test(p.nom || ""); });
     var date = dateFr(META.genereLe);
 
     /* Colonnes : N° | Nom et prénom | CIN | Code Massar | Observation (vide, remplie à la main).
-       Pas de colonne « Nom en arabe » : quand le nom latin manque (Bac Pro), le nom arabe
+       Pas de colonne « Nom en arabe » : quand le nom latin manque (baccalauréat), le nom arabe
        prend la place dans « Nom et prénom », aligné à droite — jamais de ligne sans nom. */
     var cols = [
       { label: "N°", weight: 1.0, num: true, get: function (r, i) { return String(i + 1); } }
@@ -1069,12 +1067,12 @@
     }
 
     var doc = {
-      title: (isBac ? "Liste des élèves" : "Liste des stagiaires") + " — Groupe " + code,
+      title: (isBac ? "Liste des élèves" : "Liste des élèves") + " — Groupe " + code,
       subtitle: "Filière : " + (fil || "—") + " · " + (annee ? annee + " année" : "—") + " · " +
-        rows.length + (isBac ? " élèves" : " stagiaires"),
+        rows.length + (isBac ? " élèves" : " élèves"),
       meta: "Établi par Abdelilah Asri, Surveillant général · Cadre chargé de la scolarité · Orientation — le " + date,
       dates: ligneDates(),
-      footer: "Établissement de formation professionnelle · Groupe " + code + " · Année scolaire 2026/2027",
+      footer: "Établissement scolaire · Groupe " + code + " · Année scolaire 2026/2027",
       columns: cols,
       rows: rows,
       note: note
@@ -1159,12 +1157,12 @@
     }
     var a = [qui(1), qui(7), qui(13), qui(19), qui(25), qui(33), qui(41)];
     MOD.actualites = [
-      { id: modId("a"), date: "2026-09-21", titre: "Journée d'accueil des stagiaires", cat: "Événement",
+      { id: modId("a"), date: "2026-09-21", titre: "Journée d'accueil des élèves", cat: "Événement",
         texte: "Présentation des ateliers, des clubs et du règlement intérieur aux nouveaux groupes.", cree: new Date().toISOString() },
       { id: modId("a"), date: "2026-10-12", titre: "Réunion des délégués de groupe", cat: "Réunion",
         texte: "Point sur les absences, les rattrapages et le calendrier des évaluations.", cree: new Date().toISOString() },
       { id: modId("a"), date: "2026-11-16", titre: "Forum des stages", cat: "Activité",
-        texte: "Six entreprises du secteur ont rencontré les groupes de deuxième année.", cree: new Date().toISOString() },
+        texte: "Six établissements partenaires ont accueilli les classes de deuxième année.", cree: new Date().toISOString() },
       { id: modId("a"), date: "2026-12-01", titre: "Campagne de bourses", cat: "Information",
         texte: "Dépôt des dossiers avant le 18 décembre au bureau de la scolarité.", cree: new Date().toISOString() }
     ];
@@ -1176,12 +1174,12 @@
       { id: modId("sa"), nom: a[4].nom, cin: a[4].cin, massar: a[4].massar, groupe: a[4].groupe, date: "2026-11-24", motif: "Rendez-vous médical", suite: "Sortie autorisée." }
     ];
     MOD.stage = [
-      { id: modId("st"), nom: a[0].nom, cin: a[0].cin, massar: a[0].massar, groupe: a[0].groupe, entreprise: "Solaris Maroc", ville: "Casablanca", du: "2026-11-02", au: "2026-12-19", encadrant: "M. BENZAKOUR", obs: "" },
-      { id: modId("st"), nom: a[1].nom, cin: a[1].cin, massar: a[1].massar, groupe: a[1].groupe, entreprise: "Atlas Énergie", ville: "Marrakech", du: "2026-11-02", au: "2026-12-19", encadrant: "Mme LOUZANI", obs: "" },
-      { id: modId("st"), nom: a[2].nom, cin: a[2].cin, massar: a[2].massar, groupe: a[2].groupe, entreprise: "Vent d'Est", ville: "Tétouan", du: "2026-11-09", au: "2026-12-19", encadrant: "M. SAADOUNI", obs: "" },
-      { id: modId("st"), nom: a[3].nom, cin: a[3].cin, massar: a[3].massar, groupe: a[3].groupe, entreprise: "Thermis Ingénierie", ville: "Rabat", du: "2026-11-02", au: "2026-12-12", encadrant: "M. EL KADIRI", obs: "" },
-      { id: modId("st"), nom: a[4].nom, cin: a[4].cin, massar: a[4].massar, groupe: a[4].groupe, entreprise: "Green Watt Services", ville: "Agadir", du: "2026-11-16", au: "2026-12-19", encadrant: "Mme RAHMANI", obs: "" },
-      { id: modId("st"), nom: a[5].nom, cin: a[5].cin, massar: a[5].massar, groupe: a[5].groupe, entreprise: "Sunfield Industries", ville: "Casablanca", du: "2026-11-02", au: "2026-12-19", encadrant: "M. SKALLI", obs: "" }
+      { id: modId("st"), nom: a[0].nom, cin: a[0].cin, massar: a[0].massar, groupe: a[0].groupe, entreprise: "Lycée Al Manar", ville: "Casablanca", du: "2026-11-02", au: "2026-12-19", encadrant: "M. BENZAKOUR", obs: "" },
+      { id: modId("st"), nom: a[1].nom, cin: a[1].cin, massar: a[1].massar, groupe: a[1].groupe, entreprise: "Bibliothèque municipale", ville: "Marrakech", du: "2026-11-02", au: "2026-12-19", encadrant: "Mme LOUZANI", obs: "" },
+      { id: modId("st"), nom: a[2].nom, cin: a[2].cin, massar: a[2].massar, groupe: a[2].groupe, entreprise: "Centre culturel", ville: "Tétouan", du: "2026-11-09", au: "2026-12-19", encadrant: "M. SAADOUNI", obs: "" },
+      { id: modId("st"), nom: a[3].nom, cin: a[3].cin, massar: a[3].massar, groupe: a[3].groupe, entreprise: "Musée régional", ville: "Rabat", du: "2026-11-02", au: "2026-12-12", encadrant: "M. EL KADIRI", obs: "" },
+      { id: modId("st"), nom: a[4].nom, cin: a[4].cin, massar: a[4].massar, groupe: a[4].groupe, entreprise: "Maison des jeunes", ville: "Agadir", du: "2026-11-16", au: "2026-12-19", encadrant: "Mme RAHMANI", obs: "" },
+      { id: modId("st"), nom: a[5].nom, cin: a[5].cin, massar: a[5].massar, groupe: a[5].groupe, entreprise: "Institut français", ville: "Casablanca", du: "2026-11-02", au: "2026-12-19", encadrant: "M. SKALLI", obs: "" }
     ];
     MOD.certificats = [
       { id: modId("c"), nom: a[0].nom, type: "Attestation de scolarité", num: "2026-041", date: "2026-10-06", obs: "", cree: new Date().toISOString() },
@@ -1296,13 +1294,13 @@
   }
   function attDate() { return MODSEL.certDate || aujFr(); }
   function nomFichier(p) {
-    return ((p.nom || "") + "_" + (p.prenom || "")).trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_-]/g, "") || "stagiaire";
+    return ((p.nom || "") + "_" + (p.prenom || "")).trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_-]/g, "") || "élève";
   }
   function estBacPro(p) { return String((p && (p.type || p.cursus)) || "").toLowerCase().indexOf("bac pro") >= 0; }
   function dlAttestations(list, fmt) {
     var ecartes = list.filter(estBacPro).length;
     list = list.filter(function (p) { return !estBacPro(p); });
-    if (!list.length) { modFlash("Bac Pro : pas d'attestation de scolarité."); render(); return; }
+    if (!list.length) { modFlash("Bac : pas d'attestation de scolarité."); render(); return; }
     try {
       var o = { personnes: list, dateLieu: attDate(), entete: Fiches.enteteBytes() };
       var nm = list.length === 1 ? nomFichier(list[0]) : list.length + "_attestations";
@@ -1312,7 +1310,7 @@
         modFlash("Préparation du PDF…"); render(); return;
       }
       dlFile(Fiches.docxAttestations(o), "Attestation_scolarite_" + nm + ".docx");
-      modFlash((fmt === "pdf" ? "PDF" : "Word") + " de " + list.length + " attestation" + (list.length > 1 ? "s" : "") + " préparé" + (list.length > 1 ? "s" : "") + "." + (ecartes ? " " + ecartes + " élève(s) de Bac Pro exclu(s) : pas d'attestation de scolarité." : ""));
+      modFlash((fmt === "pdf" ? "PDF" : "Word") + " de " + list.length + " attestation" + (list.length > 1 ? "s" : "") + " préparé" + (list.length > 1 ? "s" : "") + "." + (ecartes ? " " + ecartes + " élève(s) de Bac exclu(s) : pas d'attestation de scolarité." : ""));
     } catch (err) { modFlash("Erreur : " + ((err && err.message) || err)); }
     render();
   }
@@ -1331,22 +1329,22 @@
     var h = '<div class="card"><div class="card-head"><h3>Attestation de scolarité</h3><span class="hint">modèle de l\'établissement · Word et PDF</span></div>' +
       '<p class="dim" style="margin:0 0 12px">Reprise exacte du modèle de l\'établissement (en-tête officiel, corps, pied de page). Les champs viennent de la base ; le niveau suit le type de cycle (TS = cycle Technicien Spécialisé, T = Technicien). La date « Fait le » est saisie à la main.</p>' +
       '<div class="grid2">' +
-      fld("Stagiaire (nom, CIN, Massar ou groupe)", '<input type="text" data-mod-sel="certQ" value="' + esc(q) + '" placeholder="ex. EL MOUDDEN ou XX100001">') +
+      fld("Élève (nom, CIN, Massar ou groupe)", '<input type="text" data-mod-sel="certQ" value="' + esc(q) + '" placeholder="ex. EL MOUDDEN ou XX100001">') +
       fld("Fait le", '<input type="text" data-mod-sel="certDate" value="' + esc(attDate()) + '" placeholder="JJ/MM/AAAA">') +
       "</div>";
 
-    if (q && !res.length) h += '<div class="note">Aucun stagiaire ne correspond à « ' + esc(q) + ' ».</div>';
+    if (q && !res.length) h += '<div class="note">Aucun élève ne correspond à « ' + esc(q) + ' ».</div>';
 
     if (sel) {
       var bp0 = estBacPro(sel);
-      h += '<div class="card" style="margin-top:14px;background:rgba(45,212,191,.06)"><div class="card-head"><h3>' + esc(nomAff(sel)) + '</h3><span class="hint">stagiaire sélectionné</span></div>' +
+      h += '<div class="card" style="margin-top:14px;background:rgba(45,212,191,.06)"><div class="card-head"><h3>' + esc(nomAff(sel)) + '</h3><span class="hint">élève sélectionné</span></div>' +
         '<table class="mini"><tbody>' +
         "<tr><th>CIN</th><td>" + esc(sel.cin || "—") + "</td><th>Code Massar</th><td>" + esc(sel.massar || "—") + "</td></tr>" +
         "<tr><th>Groupe</th><td>" + esc(sel.groupe || "—") + "</td><th>Filière</th><td>" + esc(sel.filiere || "—") + "</td></tr>" +
         "<tr><th>Niveau</th><td>" + esc(Fiches.niveauTexte(sel) || "—") + "</td><th>Année</th><td>" + esc(sel.annee || "—") + "</td></tr>" +
         "</tbody></table>" +
         (bp0
-          ? '<p class="note" style="margin-top:12px">Bac Pro : pas d\'attestation de scolarité.</p>'
+          ? '<p class="note" style="margin-top:12px">Bac : pas d\'attestation de scolarité.</p>'
           : '<div class="hstack" style="margin-top:12px"><button class="btn primary" data-mod="att-docx" data-id="' + parseInt(MODSEL.certSel, 10) + '">Télécharger Word</button>' +
             '<button class="btn primary" data-mod="att-pdf" data-id="' + parseInt(MODSEL.certSel, 10) + '">Télécharger PDF</button></div>') +
         "</div>";
@@ -1358,15 +1356,15 @@
           var p = r.p, bp = estBacPro(p);
           return '<tr data-sel="' + r.i + '"><td>' + esc(nomAff(p)) + "</td><td>" + esc(p.cin || "—") + "</td><td>" + esc(p.massar || "—") + "</td><td>" + esc(p.groupe || "—") +
             '</td><td class="right">' + (bp
-              ? '<span class="dim">Bac Pro : pas d\'attestation de scolarité</span>'
+              ? '<span class="dim">Bac : pas d\'attestation de scolarité</span>'
               : '<button class="mini-act" data-mod="att-docx" data-id="' + r.i + '">Word</button> ' +
                 '<button class="mini-act" data-mod="att-pdf" data-id="' + r.i + '">PDF</button>') + "</td></tr>";
         }).join("") + "</tbody></table>" +
         '<div class="hstack" style="margin-top:12px"><button class="btn" data-mod="att-all-docx">Tout en Word (' + res.filter(function (r) { return !estBacPro(r.p); }).length + ')</button>' +
         '<button class="btn" data-mod="att-all-pdf">Tout en PDF (' + res.filter(function (r) { return !estBacPro(r.p); }).length + ')</button></div>' +
-        (res.some(function (r) { return estBacPro(r.p); }) ? '<p class="dim" style="margin-top:8px">Les élèves de Bac Pro sont exclus : pas d\'attestation de scolarité pour ces sections.</p>' : '');
+        (res.some(function (r) { return estBacPro(r.p); }) ? '<p class="dim" style="margin-top:8px">Les élèves de Bac sont exclus : pas d\'attestation de scolarité pour ces sections.</p>' : '');
     } else if (!q) {
-      h += '<p class="dim" style="margin-top:12px">Saisissez un nom pour afficher les stagiaires, puis choisissez Word ou PDF.</p>';
+      h += '<p class="dim" style="margin-top:12px">Saisissez un nom pour afficher les élèves, puis choisissez Word ou PDF.</p>';
     }
     return modFlashHTML() + h + "</div>" + modStoreNote();
   }
@@ -1465,7 +1463,7 @@
       m[k].n++;
       if (raw.length > m[k].label.length) m[k].label = raw;
     });
-    /* fusion des libelles proches : « SOLAIRE NORD » absorbe par « ENERGIE SOLAIRE NORD » */
+    /* fusion des libelles proches : « Lycée Nord » absorbe par « Lycée Al Manar Nord » */
     var keys = Object.keys(m);
     keys.forEach(function (a) {
       keys.forEach(function (b) {
@@ -1501,7 +1499,7 @@
       fld("CIN", '<input type="text" data-mod-fld2="cin" value="' + esc(f.cin || "") + '">') +
       fld("Code Massar", '<input type="text" data-mod-fld2="massar" value="' + esc(f.massar || "") + '">') +
       fld("Groupe", sel('data-mod-fld2-sel="groupe"', modGroupes(), f.groupe || "", "— choisir —")) +
-      fld("Entreprise", '<input type="text" data-mod-fld2="entreprise" value="' + esc(f.entreprise || "") + '">') +
+      fld("Lieu / organisme", '<input type="text" data-mod-fld2="entreprise" value="' + esc(f.entreprise || "") + '">') +
       fld("Ville", '<input type="text" data-mod-fld2="ville" value="' + esc(f.ville || "") + '">') +
       fld("Du", '<input type="date" data-mod-fld2="du" value="' + esc(f.du || "") + '">') +
       fld("Au", '<input type="date" data-mod-fld2="au" value="' + esc(f.au || "") + '">') +
@@ -1532,7 +1530,7 @@
       return h;
     }
     var cibles = [["nom", "Nom et prénom"], ["cin", "CIN"], ["massar", "Code Massar"], ["groupe", "Groupe"],
-      ["entreprise", "Entreprise"], ["ville", "Ville"], ["du", "Du"], ["au", "Au"], ["encadrant", "Encadrant"], ["obs", "Observation"]];
+      ["entreprise", "Lieu / organisme"], ["ville", "Ville"], ["du", "Du"], ["au", "Au"], ["encadrant", "Encadrant"], ["obs", "Observation"]];
     var savedM = stageMapLoad();
     var memes = savedM && savedM.headers && savedM.headers.join("|") === imp.headers.join("|") && Object.keys(savedM.map || {}).length;
     if (memes && !MODSEL.impEdit) {
@@ -1569,7 +1567,7 @@
 
     var h = '<div class="card"><div class="card-head"><h3>Stage — avancement</h3><span class="hint">' +
       fmt(totF) + " / " + fmt(totG) + " · " + pctG + " %</span></div>" +
-      '<p class="dim" style="margin:0 0 6px">Un stagiaire « a trouvé son stage » dès qu\'une entreprise est enregistrée pour lui. Les effectifs par groupe viennent de la base ; les stages saisis ou importés restent dans ce navigateur.</p>' +
+      '<p class="dim" style="margin:0 0 6px">Un élève « a trouvé son stage » dès qu\'une entreprise est enregistrée pour lui. Les effectifs par groupe viennent de la base ; les stages saisis ou importés restent dans ce navigateur.</p>' +
       '<div class="stat-row" style="margin-top:10px"><div class="stat"><div class="l">Placés</div><div class="v">' + fmt(totF) + '</div></div>' +
       '<div class="stat"><div class="l">Restants</div><div class="v">' + fmt(Math.max(0, totG - totF)) + '</div></div>' +
       '<div class="stat"><div class="l">Avancement</div><div class="v">' + pctG + ' %</div></div></div>' +
@@ -1683,7 +1681,7 @@
       var rows = Fiches.personnesDe(g);
       h += '<div class="hstack" style="margin-top:12px"><button class="btn primary" data-mod="abs-docx">Word — ' + esc(g) + "</button>" +
         '<button class="btn primary" data-mod="abs-pdf">PDF — ' + esc(g) + "</button></div>" +
-        '<p class="dim" style="margin-top:10px">' + rows.length + " stagiaire" + (rows.length > 1 ? "s" : "") + " dans " + esc(g) + ", sur 24 lignes. Niveau : " + esc(Fiches.niveauTexte(g)) + ".</p>";
+        '<p class="dim" style="margin-top:10px">' + rows.length + " élève" + (rows.length > 1 ? "s" : "") + " dans " + esc(g) + ", sur 24 lignes. Niveau : " + esc(Fiches.niveauTexte(g)) + ".</p>";
     }
     /* registre des absences importées (etab.js) : les lignes du fichier de
        l'établissement, filtrées sur le groupe choisi ci-dessus. */
@@ -1698,7 +1696,7 @@
         '<p class="dim" style="margin:0 0 12px">Lignes apportées par les fichiers importés dans « Import Excel ». ' +
         "Elles ne modifient pas la feuille imprimée : elles servent de registre et de justificatif.</p>" +
         (lstA.length
-          ? '<div class="table-wrap"><table class="mini"><thead><tr><th>Date</th><th>Stagiaire</th><th>Groupe</th>' +
+          ? '<div class="table-wrap"><table class="mini"><thead><tr><th>Date</th><th>Élève</th><th>Groupe</th>' +
             "<th>Créneaux / heures</th><th>Motif</th><th>Justification</th></tr></thead><tbody>" +
             lstA.slice(0, 60).map(function (a) {
               return "<tr><td>" + esc(dateCourte(a.date)) + "</td><td>" + esc(a.nom) + "</td><td>" + esc(a.groupe || "—") +
@@ -1956,11 +1954,11 @@
       var l = [p.nom, p.prenom].filter(Boolean).join(" ").trim() || [p.nomAr, p.prenomAr].filter(Boolean).join(" ");
       return '<option value="' + esc(l) + '"></option>';
     });
-    return '<datalist id="dl-stagiaires">' + opts.join("") + "</datalist>";
+    return '<datalist id="dl-élèves">' + opts.join("") + "</datalist>";
   }
 
   function modExportJSON() {
-    var data = { version: 1, application: "SGS ASRI — gestion de la scolarité Établissement de formation professionnelle 2026/2027", exporte: new Date().toISOString(), modules: MOD };
+    var data = { version: 1, application: "SGS ASRI — gestion de la scolarité Établissement scolaire 2026/2027", exporte: new Date().toISOString(), modules: MOD };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -2159,7 +2157,7 @@
       var nom = ($("#cert-nom") || {}).value || "", type = ($("#cert-type") || {}).value || "";
       var num = ($("#cert-num") || {}).value || "", date = ($("#cert-date") || {}).value || "";
       var obs = ($("#cert-obs") || {}).value || "";
-      if (!nom.trim()) return say("cert-msg", "Indiquez le stagiaire concerné.");
+      if (!nom.trim()) return say("cert-msg", "Indiquez le élève concerné.");
       if (!type) return say("cert-msg", "Choisissez le type de document.");
       if (!date) return say("cert-msg", "Indiquez la date d'émission.");
       MOD.certificats.push({ id: modId("c"), nom: nom.trim(), type: type, num: num.trim(), date: date, obs: obs.trim(), cree: new Date().toISOString() });
@@ -2174,7 +2172,7 @@
       e.preventDefault();
       var jour = ($("#edt-jour") || {}).value || "", deb = ($("#edt-debut") || {}).value || "";
       var fin = ($("#edt-fin") || {}).value || "", mat = ($("#edt-matiere") || {}).value || "";
-      var form = ($("#edt-formateur") || {}).value || "", salle = ($("#edt-salle") || {}).value || "";
+      var form = ($("#edt-enseignant") || {}).value || "", salle = ($("#edt-salle") || {}).value || "";
       if (!jour) return say("edt-msg", "Choisissez le jour.");
       if (!mat.trim()) return say("edt-msg", "Indiquez la matière.");
       if (deb && fin && fin < deb) return say("edt-msg", "L'heure de fin est avant l'heure de début.");
@@ -2206,7 +2204,7 @@
       var nomA = ($("#abs-nom") || {}).value || "", dateA = ($("#abs-date") || {}).value || "";
       var cre = ($("#abs-creneaux") || {}).value || "", motif = ($("#abs-motif") || {}).value || "";
       var just = ($("#abs-just") || {}).value || "";
-      if (!nomA) return say("abs-msg", "Choisissez le stagiaire.");
+      if (!nomA) return say("abs-msg", "Choisissez le élève.");
       if (!dateA) return say("abs-msg", "Indiquez la date de l'absence.");
       MOD.absences.push({ id: modId("b"), groupe: MODSEL.absGroupe, semaine: MODSEL.absSemaine,
         nom: nomA, date: dateA, creneaux: cre.trim(), motif: motif, just: just.trim(), cree: new Date().toISOString() });
@@ -2429,49 +2427,11 @@
       if (b.getAttribute("data-chip") === "out") {
         AUTH.deconnecter();
         /* navigation neuve : le formulaire de connexion repart de son état initial
-           (scène solaire, batterie vide) au lieu d'une page restaurée par le navigateur */
+           (scène de classe, lumière au minimum) au lieu d'une page restaurée par le navigateur */
         try { location.replace(location.pathname + location.search); }
         catch (e) { location.reload(); }
       }
     };
-  }
-
-  function viewPlan2030() {
-    var p = AUTH ? AUTH.plan2030() : { debut: 2026, fin: 2030, reste: 4, prog: 0, empreinte: "", objectif: "", reduction: null, complet: false, notes: "" };
-    var brut = AUTH ? AUTH.planBrut() : {};
-    var on = AUTH ? AUTH.objectifsNationaux() : [];
-    function vide(v, suf) { return (v === "" || v == null) ? '<span class="v vide">À compléter</span>' : '<span class="v">' + esc(v) + (suf || "") + "</span>"; }
-
-    var h = modFlashHTML();
-
-    h += '<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Objectifs nationaux</h3>' +
-      '<span class="hint">' + p.debut + " → " + p.fin + " · " + p.reste + " année" + (p.reste > 1 ? "s" : "") + " restante" + (p.reste > 1 ? "s" : "") + "</span></div>" +
-      '<div class="plan-grid">' +
-      on.map(function (o) {
-        return '<div class="plan-kpi"><div class="l">' + esc(o.fr) + "</div>" +
-          '<span class="v"><span dir="ltr">' + esc(o.valeur) + '</span></span>' +
-          '<div class="s">' + esc(o.horizon) + " · objectifs nationaux 2030</div></div>";
-      }).join("") +
-      "</div></div>";
-
-    h += '<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Indicateurs de l\'établissement</h3>' +
-      '<span class="hint">aucune donnée interne</span></div>' +
-      '<div class="plan-grid">' +
-      '<div class="plan-kpi"><div class="l">Empreinte carbone</div>' + vide(p.empreinte, " tCO₂e") + '<div class="s">année de base ' + esc(p.debut) + "</div></div>" +
-      '<div class="plan-kpi"><div class="l">Objectif interne de réduction</div>' + vide(p.objectif, " %") + '<div class="s">horizon ' + esc(p.fin) + "</div></div>" +
-      '<div class="plan-kpi"><div class="l">Réduction visée</div>' + (p.complet ? '<span class="v">' + String(p.reduction).replace(".", ",") + " tCO₂e</span>" : '<span class="v vide">À compléter</span>') + '<div class="s">empreinte × objectif</div></div>' +
-      "</div></div>";
-
-    h += '<div class="card"><div class="card-head"><h3>Saisie des indicateurs de l\'établissement</h3><span class="hint">enregistré sur ce poste</span></div>' +
-      '<div class="grid2">' +
-      '<label class="field"><span>Année de base</span><input type="text" data-plan="anneeBase" value="' + esc(brut.anneeBase || "2026") + '" placeholder="2026"></label>' +
-      '<label class="field"><span>Empreinte carbone (tCO₂e)</span><input type="text" data-plan="empreinte" value="' + esc(brut.empreinte || "") + '" placeholder="à saisir"></label>' +
-      '<label class="field"><span>Objectif interne de réduction (%)</span><input type="text" data-plan="objectif" value="' + esc(brut.objectif || "") + '" placeholder="à saisir"></label>' +
-      '<label class="field"><span>Échéance</span><input type="text" data-plan="echeance" value="' + esc(brut.echeance || "2030") + '" placeholder="2030"></label>' +
-      '<label class="field"><span>Note interne</span><input type="text" data-plan="notes" value="' + esc(brut.notes || "") + '" placeholder="facultatif"></label>' +
-      "</div>" +
-      '<div class="edit-actions"><button class="btn primary" data-uact="plan-save">Enregistrer</button></div></div>';
-    return h;
   }
 
   function viewUtilisateurs() {
@@ -2486,7 +2446,7 @@
 
     h += '<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Apparence</h3>' +
       '<span class="hint">' + esc(AUTH.libelleTheme(th)) + "</span></div>" +
-      '<p class="dim" style="margin:0 0 10px">Trois thèmes : <b>sombre</b>, <b>clair</b> et <b>Glassy</b> (verre dépoli sur fond énergies renouvelables). ' +
+      '<p class="dim" style="margin:0 0 10px">Trois thèmes : <b>sombre</b>, <b>clair</b> et <b>Glassy</b> (verre dépoli sur fond dégradé). ' +
       'Le choix suit sur tout le site — tableaux, formulaires, boutons, fiches — et est enregistré pour le compte connecté.</p>' +
       '<div class="hstack"><button class="btn ' + (th === "dark" ? "primary" : "") + '" data-uact="th-dark">' + AUTH.ic("moon") + " Sombre</button>" +
       '<button class="btn ' + (th === "light" ? "primary" : "") + '" data-uact="th-light">' + AUTH.ic("sun") + " Clair</button>" +
@@ -2579,17 +2539,9 @@
     if (act === "del") {
       var u = AUTH.utilisateurs().filter(function (x) { return x.id === uid; })[0];
       if (!u) { render(); return; }
-      if (!window.confirm("Supprimer le compte « " + u.nom + " » ?\nLes données des stagiaires ne sont pas touchées.")) return;
+      if (!window.confirm("Supprimer le compte « " + u.nom + " » ?\nLes données des élèves ne sont pas touchées.")) return;
       var d = AUTH.supprimer(uid);
       modFlash(d.ok ? "Compte supprimé." : d.msg);
-      render();
-      return;
-    }
-    if (act === "plan-save") {
-      var ch = {};
-      $$("[data-plan]").forEach(function (i) { ch[i.getAttribute("data-plan")] = String(i.value || "").trim(); });
-      AUTH.planMaj(ch);
-      modFlash("Plan 2030 enregistré.");
       render();
       return;
     }
@@ -2710,7 +2662,7 @@
         '<p class="dim" style="margin:0 0 10px">Ces séances avaient été saisies sur ce poste avant l\'import. ' +
         "Elles restent conservées ici, séparées de l'emploi du temps officiel.</p>" +
         '<table class="mini"><thead><tr><th>Groupe</th><th>Semaine</th><th>Jour</th><th>Horaire</th>' +
-        "<th>Matière</th><th>Formateur</th><th>Salle</th><th></th></tr></thead><tbody>" +
+        "<th>Matière</th><th>Enseignant</th><th>Salle</th><th></th></tr></thead><tbody>" +
         anc.map(function (r) {
           return "<tr><td>" + esc(r.groupe || "—") + "</td><td>" +
             esc(String(r.semaine || "").split("-").reverse().join("/")) + "</td><td>" + esc(r.jour || "—") +
@@ -2783,7 +2735,6 @@
       case "etablissement": return window.ETABUI ? (window.ETABUI.brancher(), window.ETABUI.viewEtablissement()) : "";
       case "import": return window.ETABUI ? (window.ETABUI.brancher(), window.ETABUI.viewImport()) : "";
       case "documents": return window.ETABUI ? (window.ETABUI.brancher(), window.ETABUI.viewDocuments()) : "";
-      case "plan2030": return viewPlan2030();
       default: return viewDashboard();
     }
   }
@@ -2823,7 +2774,7 @@
     var lr = e.target.closest("tr[data-l]");
     if (lr) {
       var parts = lr.getAttribute("data-l").split("|");
-      var l = REC.filter(function (x) { return x.scope === "Lauréat" && String(x.cin) === parts[0] && String(x.massar) === parts[1] && x.nom === parts[2]; })[0];
+      var l = REC.filter(function (x) { return x.scope === "Diplômé" && String(x.cin) === parts[0] && String(x.massar) === parts[1] && x.nom === parts[2]; })[0];
       if (l) openFiche(l);
       return;
     }
@@ -2942,7 +2893,7 @@
   function majChrome() {
     var b = $(".brand-text b"), sp = $(".brand-text span");
     if (b) b.textContent = (window.ETAB ? ETAB.nomCourt() : "Établissement");
-    if (sp) sp.textContent = "Année scolaire " + anneeScolaire() + " · Base stagiaires et vie scolaire";
+    if (sp) sp.textContent = "Année scolaire " + anneeScolaire() + " · Base élèves et vie scolaire";
     majPied();
     document.title = "SGS ASRI — Système de gestion de la scolarité " + anneeScolaire();
   }
@@ -2958,8 +2909,8 @@
       }
       construireREC();
       TITLES.effectifs = ["Effectifs " + anneeScolaire(),
-        "Les " + fmt(P.length) + " personnes de l'année : stagiaires admis et élèves de Bac Pro."];
-      TITLES.admis = ["Stagiaires admis", "Stagiaires inscrits en " + anneeScolaire() + ", hors élèves de Bac Pro et hors sortants."];
+        "Les " + fmt(P.length) + " personnes de l'année : élèves admis et élèves de Baccalauréat."];
+      TITLES.admis = ["Élèves admis", "Élèves inscrits en " + anneeScolaire() + ", hors élèves de Baccalauréat et hors sortants."];
     } catch (e) { }
     renderChip();
     renderNav();
@@ -2992,9 +2943,9 @@
       '<div class="fr-logo"><img src="assets/img/logo.png" alt="SGS ASRI"></div>' +
       '<h1>Créer l\'établissement</h1>' +
       '<p class="fr-lead">Cette application ne contient aucune donnée. Indiquez l\'établissement, puis importez ses ' +
-      "fichiers — stagiaires, absences, groupes, emploi du temps. Tout reste dans ce navigateur, sur ce poste.</p>" +
+      "fichiers — élèves, absences, groupes, emploi du temps. Tout reste dans ce navigateur, sur ce poste.</p>" +
       '<label class="field wide"><span>Nom de l\'établissement</span>' +
-      '<input type="text" id="frNom" maxlength="90" placeholder="Ex. Centre de formation professionnelle" required></label>' +
+      '<input type="text" id="frNom" maxlength="90" placeholder="Ex. Centre scolaire" required></label>' +
       '<div class="grid2">' +
       '<label class="field"><span>Nom court (barre latérale)</span><input type="text" id="frCourt" maxlength="40" placeholder="facultatif"></label>' +
       '<label class="field"><span>Année scolaire</span><input type="text" id="frAnnee" maxlength="14" value="' + esc(annee) + '"></label>' +

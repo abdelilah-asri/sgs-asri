@@ -570,10 +570,10 @@
     var SEM_BASE = Date.UTC(2026, 8, 14);
     var REF_ABSENCE = "Feuille d'absence — modèle de démonstration";
     var REF_ATTEST = "Attestation de scolarité — modèle de démonstration";
-    var ARTICLE16 = "• Article 16 : Aucun retard après le début d'une séance de formation n'autorise le stagiaire " +
+    var ARTICLE16 = "• Article 16 : Aucun retard après le début d'une séance de formation n'autorise le élève " +
       "à y assister sauf après délivrance d'un billet d'entrée par le surveillant général.";
-    var NOTE_INTERNE = "-     (Int) Stagiaires interne : Tout retard ou absence sans motif légal est strictement " +
-      "interdit aux stagiaires internes, conformément aux articles 16, 18 et 19 du règlement intérieur.";
+    var NOTE_INTERNE = "-     (Int) Élèves interne : Tout retard ou absence sans motif légal est strictement " +
+      "interdit aux élèves internes, conformément aux articles 16, 18 et 19 du règlement intérieur.";
 
     /* ------------------------------------------------------------- utilitaires */
     function esc(s) {
@@ -1406,7 +1406,7 @@
       var inner = pp(rt("ATTESTATION DE SCOLARITE", { b: 1, sz: 30 }), { align: "center", before: 240, after: 240 }) +
         pp(rt("Le Directeur de l’établissement",
           { sz: 19 }), { align: "center", after: 120 }) +
-        pp(rt("Atteste que le stagiaire :", { sz: 19 }), { align: "center", after: 160 }) +
+        pp(rt("Atteste que le élève :", { sz: 19 }), { align: "center", after: 160 }) +
         "<w:tbl><w:tblPr><w:tblW w:w=\"10800\" w:type=\"dxa\"/><w:jc w:val=\"center\"/><w:tblLayout w:type=\"fixed\"/>" +
         tblNoBorders() + "</w:tblPr><w:tblGrid><w:gridCol w:w=\"3900\"/><w:gridCol w:w=\"300\"/><w:gridCol w:w=\"6600\"/></w:tblGrid>" +
         rows + "</w:tbl>" +
@@ -1432,7 +1432,7 @@
     function docxAttestations(o) {
       o = o || {};
       o.personnes = (o.personnes || []).filter(function (p) { return !estBacProSection(p); });
-      if (!o.personnes.length) { throw new Error("Bac Pro : pas d'attestation de scolarité."); }
+      if (!o.personnes.length) { throw new Error("Bac : pas d'attestation de scolarité."); }
       var body = "";
       o.personnes.forEach(function (p, i) {
         body += attestationBodyXml(p, o);
@@ -1450,7 +1450,7 @@
     function pdfAttestations(o) {
       o = o || {};
       o.personnes = (o.personnes || []).filter(function (p) { return !estBacProSection(p); });
-      if (!o.personnes.length) { throw new Error("Bac Pro : pas d'attestation de scolarité."); }
+      if (!o.personnes.length) { throw new Error("Bac : pas d'attestation de scolarité."); }
       var W = Math.round(21 * CM), H = Math.round(29.7 * CM);
       var src = o.enteteData || window.ENTETE_IMAGE || null;
       var loads = [loadImage(window.LOGO_DATA)];
@@ -1496,7 +1496,7 @@
           ctx.fillText("", W / 2, y);
           y = bandTop + 4.2 * CM;
           ctx.textAlign = "left";
-          ctx.fillText("Atteste que le stagiaire :", m + 0.9 * CM, y);
+          ctx.fillText("Atteste que le élève :", m + 0.9 * CM, y);
 
           /* --- champs (meme rythme que le docx) --- */
           y = bandTop + 5.35 * CM;
@@ -1727,7 +1727,7 @@
         pp(rt("SUIVI DES STAGES", { b: 1, sz: 26 }), { align: "center", after: 40 }) +
         pp(rt(etabNom(), { sz: 17 }), { align: "center", after: 20 }) +
         pp(rt(stageSousTitre(o), { sz: 18, b: 1 }), { align: "center", after: 20 }) +
-        pp(rt(rows.length + (rows.length > 1 ? " stagiaires placés" : " stagiaire placé") + (o.dateExtraction ? "   ·   Édité le " + o.dateExtraction : ""), { sz: 16 }), { align: "center", after: 140 });
+        pp(rt(rows.length + (rows.length > 1 ? " élèves placés" : " élève placé") + (o.dateExtraction ? "   ·   Édité le " + o.dateExtraction : ""), { sz: 16 }), { align: "center", after: 140 });
       if (resume.length) {
         body += pp(rt("Avancement par groupe", { b: 1, sz: 17 }), { align: "left", after: 60 }) +
           stageResumeXml(resume) + pp(rt("", { sz: 10 }), { after: 60 });
@@ -1759,7 +1759,7 @@
           ctx.font = "bold 15px Ubuntu, sans-serif";
           ctx.fillText(stageSousTitre(o), W / 2, y); y += 18;
           ctx.font = "12px Ubuntu, sans-serif";
-          ctx.fillText(rows.length + (rows.length > 1 ? " stagiaires placés" : " stagiaire placé") +
+          ctx.fillText(rows.length + (rows.length > 1 ? " élèves placés" : " élève placé") +
             (o.dateExtraction ? "   ·   Édité le " + o.dateExtraction : "") +
             (chunks.length > 1 ? "   ·   page " + (pi + 1) + "/" + chunks.length : ""), W / 2, y); y += 20;
 

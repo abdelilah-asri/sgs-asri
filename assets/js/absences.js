@@ -1,6 +1,6 @@
 /* ===========================================================================
    Absences — taux par groupe, par filière et par année
-   Établissement de formation professionnelle
+   Établissement scolaire
 
    Deux sources possibles, une seule méthode de calcul :
 
@@ -314,7 +314,7 @@
     return '<div class="grid kpis abs-kpis">' +
       '<div class="card kpi green"><div class="label">Groupes suivis</div><div class="value">' + BILANS.length + "</div>" +
       '<div class="sub">sur ' + GROUPES.length + " groupes de l'établissement</div></div>" +
-      '<div class="card kpi"><div class="label">Stagiaires</div><div class="value">' + fmt(eleves) + "</div>" +
+      '<div class="card kpi"><div class="label">Élèves</div><div class="value">' + fmt(eleves) + "</div>" +
       '<div class="sub">' + (SRC.origine === "import" ? "effectifs de l'application" : "relevé des absences · base " + anScol() + " : " + fmt(PERIMETRE.base)) + "</div></div>" +
       '<div class="card kpi warn"><div class="label">Heures non justifiées</div><div class="value">' + nombre(heures, 1) + "</div>" +
       '<div class="sub">' + fmt(Math.round(heures / H)) + " séances · " + nombre(just, 1) + " h justifiées non comptées</div></div>" +
@@ -380,7 +380,7 @@
       groupes.forEach(function (b) { heures += b.heures; eleves += b.eleves; denom += b.eleves * b.seances * H; });
       var taux = denom ? heures / denom * 100 : null;
       h += '<section class="abs-fil"><div class="abs-fil-head"><h4>' + esc(libelleFiliere(f)) + " <span>" + esc(f) + "</span></h4>" +
-        '<div class="abs-fil-kpi"><span>' + groupes.length + " groupes</span><span>" + fmt(eleves) + " stagiaires</span>" +
+        '<div class="abs-fil-kpi"><span>' + groupes.length + " groupes</span><span>" + fmt(eleves) + " élèves</span>" +
         "<span>" + nombre(heures, 1) + " h non just.</span><b>" + tauxTexte(taux) + "</b></div></div>";
       ["1ère année", "2ème année", "3ème année", "Tronc commun"].forEach(function (a) {
         var sous = groupes.filter(function (b) { return b.annee === a; });
@@ -419,7 +419,7 @@
       return h + '<div class="empty"><b>Aucune absence pour ce groupe</b>' +
         "Aucune ligne d'absence importée ne concerne " + esc(b.code) + ".</div></div>";
     }
-    h += '<p class="count-line"><b>' + fmt(avec.length) + "</b> stagiaire" + (avec.length > 1 ? "s" : "") +
+    h += '<p class="count-line"><b>' + fmt(avec.length) + "</b> élève" + (avec.length > 1 ? "s" : "") +
       " avec absence sur <b>" + fmt(stagiaires.length) + "</b> · total " + nombre(b.heures, 1) + " h · " +
       (b.heures_justifiees ? nombre(b.heures_justifiees, 1) + " h justifiées non comptées" : "aucune absence justifiée") + "</p>";
     h += '<div class="table-wrap"><div class="table-scroll" style="max-height:560px"><table class="abs-eleves">' +
