@@ -7,7 +7,7 @@ certificats et registres de vie scolaire. Elle tient dans un dossier et fonction
 
 **Aucune donnée n'est livrée avec l'application.** Au premier lancement, elle
 demande le nom et l'année de l'établissement, puis se remplit avec les fichiers
-importés : stagiaires, absences, groupes, emploi du temps, documents. Tout est
+importés : élèves, absences, groupes, emploi du temps, documents. Tout est
 enregistré dans le navigateur du poste.
 
 **Auteur : Abdelilah Asri**
@@ -31,14 +31,14 @@ sort du navigateur. La marche à suivre est décrite plus bas, section
 | **Tableau de bord** | Effectifs par filière, par année et par groupe, répartition par genre, internat, évolution des promotions, origines géographiques |
 | **Recherche** | Recherche unique sur le nom, le nom en arabe, le CIN, le code Massar, le téléphone, l'e-mail, le groupe ou la filière, avec filtres et fiche détaillée |
 | **Effectifs / Groupes** | Listes filtrables, fiche par groupe, export **Word (.docx)** et **PDF** de la liste de présence, prête à imprimer et à signer |
-| **Absences — taux** | Taux d'absence par groupe, par filière et par année, calculé à partir des absences importées et des séances prévues à l'emploi du temps ; détail par stagiaire |
-| **Emploi du temps** | Vue par semaine et par groupe, recherche par module, groupe, formateur ou salle, semaines de vacances signalées, calendrier des jours fériés |
-| **Programme de formation** | Modules, volumes horaires et heures réellement planifiées, par filière et par année ; export Word et PDF |
+| **Absences — taux** | Taux d'absence par groupe, par filière et par année, calculé à partir des absences importées et des séances prévues à l'emploi du temps ; détail par élève |
+| **Emploi du temps** | Vue par semaine et par groupe, recherche par module, groupe, enseignant ou salle, semaines de vacances signalées, calendrier des jours fériés |
+| **Programme scolaire** | Modules, volumes horaires et heures réellement planifiées, par filière et par année ; export Word et PDF |
 | **Certificats & attestations** | Registre des documents émis et génération d'attestations de scolarité Word et PDF |
-| **Santé, stages, actualités** | Registres tenus à la main dans l'application (visites, stages en entreprise, publications internes), exportables |
+| **Santé, stages, actualités** | Registres tenus à la main dans l'application (visites, stages et sorties scolaires, publications internes), exportables |
 | **Qualité de la base** | Doublons entre fichiers sources, contrôle de la fusion, périmètre des chiffres |
 | **Établissement & réglages** | Nom de l'établissement, année scolaire, filières et groupes ; plusieurs établissements sur le même poste, chacun avec ses données |
-| **Import Excel** | Import d'un classeur `.xlsx`, `.csv` ou `.tsv` — stagiaires, absences, groupes, emploi du temps : correspondance des colonnes, aperçu, rapport d'import, retour arrière |
+| **Import Excel** | Import d'un classeur `.xlsx`, `.csv` ou `.tsv` — élèves, absences, groupes, emploi du temps : correspondance des colonnes, aperçu, rapport d'import, retour arrière |
 | **Documents** | Dépôt des emplois du temps, listes imprimées et maquettes en Word, PDF ou image ; consultation, téléchargement, suppression |
 | **Comptes** | Création de comptes locaux (administrateur ou lecteur), mot de passe stocké sous forme d'empreinte SHA-256 avec sel, thèmes clair, sombre et « glassy » |
 
@@ -56,7 +56,7 @@ par défaut dans la barre latérale, les titres et les documents exportés.
 
 **Import Excel** accepte un classeur `.xlsx`, un `.csv` ou un `.tsv`. Le fichier est
 lu dans le navigateur, jamais envoyé ailleurs. Quatre natures de données sont
-proposées — stagiaires, absences, groupes et effectifs, emploi du temps — et, pour
+proposées — élèves, absences, groupes et effectifs, emploi du temps — et, pour
 chacune, l'application propose la correspondance des colonnes (nom, prénom, CIN,
 Massar, groupe, filière, année, date, heures, créneau, module…). Un aperçu montre
 les premières lignes avant l'import.
@@ -95,8 +95,8 @@ importer.
 ![Taux d'absence calculés à partir d'un fichier importé](docs/taux-import.png)
 
 L'emploi du temps s'importe comme les autres fichiers : une ligne par séance
-(groupe, date ou semaine + jour, créneau, module, formateur, salle). L'écran
-**Programme de formation** affiche alors les modules déduits de ces séances
+(groupe, date ou semaine + jour, créneau, module, enseignant, salle). L'écran
+**Programme scolaire** affiche alors les modules déduits de ces séances
 (codes et heures réellement planifiées) et le signale ; sans import, il reste
 vide et le dit.
 
@@ -165,7 +165,7 @@ assets/js/auth.js          écran de connexion, comptes locaux, thèmes
 assets/js/export.js        export Word (.docx) et PDF écrit en JavaScript
 assets/js/emploi.js        emploi du temps
 assets/js/absences.js      taux d'absence
-assets/js/programme.js     programme de formation
+assets/js/programme.js     programme scolaire
 assets/js/etab.js          établissements, réglages, imports, documents (stockage local)
 assets/js/etab-ui.js       écrans Établissement, Import Excel et Documents
 assets/js/xlsx.js          lecture des .xlsx, .csv et .tsv sans bibliothèque externe
@@ -201,7 +201,7 @@ docs/import-edt.png        capture d'écran de l'import de l'emploi du temps
 - **Le nom de l'établissement et l'année scolaire** se règlent dans l'application
   (écran *Établissement & réglages*), sans toucher au code : ils s'appliquent à la
   barre latérale, aux titres et aux en-têtes des exports Word et PDF. Le libellé
-  « Établissement de formation professionnelle » reste le texte par défaut tant
+  « Établissement scolaire » reste le texte par défaut tant
   qu'aucun nom n'est saisi.
 - **Le logo** est `assets/img/logo.png` ; sa version embarquée pour les exports est
   `assets/js/logo-data.js` (même image en base64).
