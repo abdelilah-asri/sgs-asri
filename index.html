@@ -13,6 +13,23 @@
 try{var t=localStorage.getItem("sgs.theme.v1");t=t?JSON.parse(t):"dark";if(t!=="light"&&t!=="glassy")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 </head>
 <body>
+<div class="demo-banner" id="demoBanner" role="note">
+  <b>Données fictives — démonstration</b>
+  <span>Ne saisissez aucune information réelle de stagiaire ou de personnel.</span>
+</div>
+<script>
+/* hauteur réelle du bandeau, pour que rien ne passe dessous */
+(function () {
+  function maj() {
+    var b = document.getElementById("demoBanner");
+    if (!b) return;
+    document.documentElement.style.setProperty("--banner-h", b.offsetHeight + "px");
+  }
+  maj();
+  window.addEventListener("load", maj);
+  window.addEventListener("resize", maj);
+})();
+</script>
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
