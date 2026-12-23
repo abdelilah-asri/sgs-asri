@@ -246,7 +246,7 @@
       return d > 0 ? d : 1;
     }
     return '<div class="card edt-vacances">' +
-      '<div class="card-head"><h3>Vacances et jours fériés 2026/2027</h3>' +
+      '<div class="card-head"><h3>Vacances et jours fériés ' + anScol() + '</h3>' +
       '<span class="hint">' + V.periodes.length + " entrées · " +
       (V.source ? esc(V.source) : "fichier source") + "</span></div>" +
       '<div class="edt-vac-list">' +

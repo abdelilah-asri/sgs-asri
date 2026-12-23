@@ -373,7 +373,7 @@ window.Auth = (function () {
 
   /* --- scène « énergie solaire » de l'écran de connexion (thème sombre) ---------
      Chaîne complète : soleil → panneau → batterie → lampe.
-     Le logo de l'institut est gravé sur le socle de la lampe (filigrane, pas
+     Le logo de l'établissement est gravé sur le socle de la lampe (filigrane, pas
      une image collée). Les variables --lvl (lumière) et --batt (batterie) sont
      pilotées par la saisie : nom = montée de la lumière, mot de passe = charge. */
   function sceneSolaire() {

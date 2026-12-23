@@ -19,14 +19,15 @@
   var EDT = window.EDT_DATA || { groupes: [], semaines: [] };
   var H = 2.5;                     /* une séance = 2,5 heures */
 
-  var ORDRE = ["SES", "EE", "SEO", "TSPV", "BAC"];
-  var NOMS = {
-    SES: "Systèmes Energie Solaire",
-    EE: "Efficacité Energétique",
-    SEO: "Systèmes Eoliens",
-    TSPV: "Technicien des systèmes photovoltaïques",
-    BAC: "Bac Pro"
-  };
+  /* Aucune filière ni liste de modules codée en dur : elles viennent des
+     réglages de l'établissement, des fiches et des fichiers importés. */
+  function ordre() {
+    return window.ETAB ? ETAB.filieresEffectives().map(function (f) { return f.code; }) : [];
+  }
+  function nomFiliere(fil) {
+    if (window.ETAB) return ETAB.libelleFiliere(fil);
+    return fil === "AUTRE" ? "Filière non définie" : fil;
+  }
   var ANNEES = { "": "Formation complète", "1": "1ère année", "2": "2ème année", "TC": "Tronc commun" };
 
   /* --------------------------------------------------------------- outils */
@@ -50,18 +51,15 @@
     return c.replace(/[\s._]+/g, "-");
   }
   function filiereDe(code) {
-    if (/^SES/i.test(code)) return "SES";
-    if (/^EE/i.test(code)) return "EE";
-    if (/^SEO/i.test(code)) return "SEO";
-    if (/^TSPV/i.test(code)) return "TSPV";
-    return "BAC";
+    if (window.ETAB) return ETAB.codeFiliereGroupe(code) || "AUTRE";
+    return "AUTRE";
   }
 
   /* ------------------------------------------------------------- données */
   function filiere(fil) { return P && P.filieres ? P.filieres[fil] : null; }
   function titreDe(fil) {
     var f = filiere(fil);
-    return (f && f.titre) || NOMS[fil] || fil;
+    return (f && f.titre) || nomFiliere(fil) || fil;
   }
   function annees(fil) {
     var f = filiere(fil);
@@ -79,7 +77,7 @@
   }
   function tousLesModules() {
     var out = [];
-    ORDRE.forEach(function (fil) {
+    ordre().forEach(function (fil) {
       annees(fil).forEach(function (an) {
         modules(fil, an).forEach(function (m) { out.push({ fil: fil, annee: an, m: m }); });
       });
@@ -89,13 +87,64 @@
   function totalHeures() {
     return tousLesModules().reduce(function (a, x) { return a + Number(x.m.total || 0); }, 0);
   }
-  function vide() { return !P || !P.nbModules; }
+  /* Sans programme importé, les modules se déduisent de l'emploi du temps
+     importé : chaque code de module rencontré dans une séance, avec les heures
+     réellement planifiées. Rien n'est inventé. */
+  function programmeDepuisEdt() {
+    /* un établissement réel n'a de modules que si son emploi du temps a été
+       importé : celui de la démonstration ne compte pas pour lui */
+    var demo = !window.ETAB || ETAB.profil().demo;
+    if (!demo && !(EDT && EDT.importe)) return null;
+    var seances = {};
+    (EDT.semaines || []).forEach(function (s) {
+      Object.keys(s.seances || {}).forEach(function (code) {
+        (s.seances[code] || []).forEach(function (x) {
+          var m = String(x[3] || "").trim();
+          if (!m) return;
+          var cle = filiereDe(code) + "|" + m;
+          seances[cle] = (seances[cle] || 0) + 1;
+        });
+      });
+    });
+    var parFil = {};
+    Object.keys(seances).forEach(function (k) {
+      var parts = k.split("|"), f = parts[0], m = parts.slice(1).join("|");
+      parFil[f] = parFil[f] || {};
+      parFil[f][m] = (parFil[f][m] || 0) + seances[k];
+    });
+    var filieres = {}, nb = 0, total = 0;
+    Object.keys(parFil).forEach(function (f) {
+      var modules = Object.keys(parFil[f]).sort().map(function (m) {
+        var h = Math.round(parFil[f][m] * H * 10) / 10;
+        nb++; total += h;
+        return { code: m, codeSource: m, intitule: m, cours: null, tp: null, evf: null,
+          total: h, semestre: "", evaluation: "" };
+      });
+      filieres[f] = { code: f, nom: nomFiliere(f), titre: nomFiliere(f),
+        source: "emploi du temps importé",
+        annees: { "": { annee: "", modules: modules } } };
+    });
+    if (!nb) return null;
+    return { genereLe: new Date().toISOString(), statut: "deduit",
+      source: "emploi du temps importé",
+      anneesScolaires: window.ETAB ? ETAB.annee() : "",
+      filieres: filieres, groupes: {}, nbModules: nb, totalHeures: Math.round(total),
+      note: "Modules et volumes déduits de l'emploi du temps importé.",
+      alertes: [], deduit: true };
+  }
+  function donnees() {
+    if (P && P.nbModules) return P;
+    var d = programmeDepuisEdt();
+    if (d) { P = d; return P; }
+    return P;
+  }
+  function vide() { var d = donnees(); return !d || !d.nbModules; }
   function groupesDe(fil) {
     return (EDT.groupes || []).filter(function (g) { return !fil || filiereDe(g.code) === fil; });
   }
   function groupesCouverts() {
     var set = {};
-    ORDRE.forEach(function (fil) {
+    ordre().forEach(function (fil) {
       if (!annees(fil).length) return;
       groupesDe(fil).forEach(function (g) { set[g.code] = 1; });
     });
@@ -158,16 +207,19 @@
     var fichiers = (P && P.fichiers) || [];
     var srcCourt = fichiers.length
       ? fichiers.length + " fichier" + (fichiers.length > 1 ? "s" : "") + " de programme (" +
-        ORDRE.filter(function (f) { return annees(f).length; }).join(", ") + ")"
+        ordre().filter(function (f) { return annees(f).length; }).join(", ") + ")"
       : "aucun fichier";
     return '<div class="card prog-head">' +
       '<div class="prog-head-l">' +
       "<h3>Programme de formation " + esc((P && P.anneesScolaires) || "2026/2027") + "</h3>" +
       '<p class="dim">Modules, durées et horaires par filière et par année, croisés avec les groupes de l\'emploi du temps.</p>' +
       '<div class="prog-etats">' +
-      (ok ? '<span class="prog-etat ok">Programme chargé</span>'
+      (ok ? (P && P.deduit
+          ? '<span class="prog-etat ok">Modules déduits de l\'emploi du temps</span>'
+          : '<span class="prog-etat ok">Programme chargé</span>')
           : '<span class="prog-etat attente">En attente du programme</span>') +
-      '<span class="prog-src" title="' + esc(srcs) + '">Source : <b>' + esc(srcCourt) +
+      '<span class="prog-src" title="' + esc(srcs) + '">Source : <b>' +
+      esc(P && P.deduit ? "emploi du temps importé (codes de module des séances)" : srcCourt) +
       "</b> · mise à jour : " + maj + "</span>" +
       "</div></div>" +
       '<div class="prog-actions">' +
@@ -208,7 +260,7 @@
   }
 
   function kpis() {
-    var fils = ORDRE.filter(function (f) { return annees(f).length; });
+    var fils = ordre().filter(function (f) { return annees(f).length; });
     return '<div class="grid kpis abs-kpis prog-kpis">' +
       '<div class="card kpi"><div class="label">Filières</div><div class="value">' + fmt(fils.length) + "</div>" +
       '<div class="sub">' + (fils.length ? fils.join(" · ") : "aucune") + "</div></div>" +
@@ -217,12 +269,12 @@
       '<div class="card kpi"><div class="label">Heures programmées</div><div class="value">' + heures(totalHeures()) + "</div>" +
       '<div class="sub">durées reprises du fichier, telles quelles</div></div>' +
       '<div class="card kpi"><div class="label">Groupes concernés</div><div class="value">' + fmt(groupesCouverts()) + "</div>" +
-      '<div class="sub">groupes de l\'institut dans ces filières</div></div>' +
+      '<div class="sub">groupes de l\'établissement dans ces filières</div></div>' +
       "</div>";
   }
 
   function onglets() {
-    var fils = ORDRE.filter(function (f) { return annees(f).length; });
+    var fils = ordre().filter(function (f) { return annees(f).length; });
     var h = '<div class="prog-tabs">' +
       '<button class="prog-tab' + (!st.fil ? " on" : "") + '" data-prog="fil" data-f="">Toutes les filières' +
       ' <span class="p">' + P.nbModules + "</span></button>" +
@@ -407,7 +459,7 @@
         " · " + rows.length + " module" + (rows.length > 1 ? "s" : "") + " · " + heures(total) + " heures",
       columns: cols,
       rows: rows,
-      footer: "Établissement de formation professionnelle · Programme de formation · Année scolaire 2026/2027",
+      footer: etabNom() + " · Programme de formation · Année scolaire " + anScol(),
       note: "Durées reprises telles quelles du programme de formation. Une séance de l'emploi du temps vaut 2,5 h ; " +
         "ce document ne calcule aucun taux d'absence.",
       logoData: window.LOGO_DATA

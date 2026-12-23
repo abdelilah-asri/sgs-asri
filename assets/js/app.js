@@ -1,17 +1,16 @@
 /* ===========================================================================
    SGS ASRI — gestion de la scolarité Établissement de formation professionnelle 2026/2027 — interface
    Application autonome : aucune requête réseau, aucune bibliothèque externe.
-   Les données sont dans assets/js/data.js (jeu de démonstration fictif).
+   Aucune donnée n'est livrée avec l'application : l'établissement se crée au
+   premier lancement, puis se remplit par les fichiers importés.
    =========================================================================== */
 (function () {
   "use strict";
 
-  var DB = window.DB || null;
-  if (!DB) {
-    document.getElementById("view").innerHTML =
-      '<div class="placeholder"><h3>Données absentes</h3><p>Le fichier <b>assets/js/data.js</b> n\'a pas été trouvé. Vérifiez que le dossier est complet, puis rechargez la page.</p></div>';
-    return;
-  }
+  /* Aucun jeu de données n'est fourni : sans fichier, l'application démarre
+     vide et attend les imports de l'établissement. */
+  var DB = window.DB || { personnes: [], candidatures: [], abandons: [], laureats: [],
+    internat: [], internatMensuel: [], doublons: [], controle: [], meta: {} };
 
   var P = DB.personnes || [];        // personnes de l'année (stagiaires admis + Bac Pro)
   var C = DB.candidatures || [];     // candidatures non admises (DONNEES)
@@ -19,6 +18,39 @@
   var L = DB.laureats || [];         // lauréats 2021-2025 (nominatif)
   var META = DB.meta || {};
   var EFF = META.effectifs || {};
+
+  /* ---- établissement ouvert et données importées (etab.js) ---- */
+  function majEffectifs() {
+    if (!window.ETAB) return;
+    var base = META.effectifs || {};
+    var demo = ETAB.profil().demo;
+    if (demo && P.length === (DB.personnes || []).length) {
+      /* aucun import dans la démonstration : on garde les chiffres du classeur */
+      EFF = { stagiaires: base.stagiaires || 0, bacpro: base.bacpro || 0, internes: base.internes || 0 };
+      return;
+    }
+    EFF = {
+      stagiaires: P.filter(function (p) { return p.type !== "Bac Pro"; }).length,
+      bacpro: P.filter(function (p) { return p.type === "Bac Pro"; }).length,
+      internes: P.filter(function (p) { return p.internat && norm(p.internat) !== "non"; }).length
+    };
+  }
+  /* Le profil de démonstration garde le jeu de données fourni avec
+     l'application ; un établissement créé par l'utilisateur démarre vide et ne
+     contient que ce qui a été importé chez lui. */
+  function chargerDonnees() {
+    var demo = !window.ETAB || ETAB.profil().demo;
+    P = demo ? (DB.personnes || []) : [];
+    C = demo ? (DB.candidatures || []) : [];
+    S = demo ? (DB.abandons || []) : [];
+    L = demo ? (DB.laureats || []) : [];
+    if (window.ETAB) {
+      try { P = P.concat(ETAB.personnesImportees()); } catch (e) { }
+    }
+    majEffectifs();
+  }
+  if (window.ETAB) { try { ETAB.init(DB); } catch (e) { } }
+  chargerDonnees();
 
   /* ---- accès local : comptes, thème, photos et corrections (auth.js) ---- */
   var AUTH = window.Auth || null;
@@ -61,7 +93,9 @@
   var uid = 0;
   function rec(o) { o.uid = "r" + (uid++); return o; }
 
-  var REC = [];
+  var REC = [], TOTAL_REC = 0;
+  function construireREC() {
+  REC = [];
   P.forEach(function (p, pi) {
     REC.push(rec({
       pidx: pi, scope: "Stagiaire", nom: p.nom, prenom: p.prenom, nomAr: p.nomAr, prenomAr: p.prenomAr,
@@ -116,7 +150,7 @@
     }));
   });
 
-  var TOTAL_REC = REC.length;
+  TOTAL_REC = REC.length;
 
   REC.forEach(function (r) {
     var all = [r.nom, r.prenom, r.nomAr, r.prenomAr, r.cin, r.massar, r.tel, r.telTuteur,
@@ -131,25 +165,36 @@
     r._c = compact(all);
     r._nomComplet = [r.nom, r.prenom].filter(Boolean).join(" ").trim();
   });
+  }
+  construireREC();
 
   /* ---------------------------------------------------------------- thème */
-  var FIL_COLORS = {
-    "Systèmes Energie Solaire (SES)": "#35d9a4",
-    "Efficacité Energétique (EE)": "#45b8f5",
-    "Systèmes Eoliens (SEO)": "#a78bfa",
-    "Technicien des systèmes photovoltaïques": "#f2b544",
-    "Bac Pro (matières professionnelles)": "#f2716f"
-  };
-  function filColor(f) { return FIL_COLORS[f] || "#7c8ea3"; }
+  /* Couleurs et libellés courts : aucune filière n'est connue d'avance,
+     la palette suit l'ordre des filières de l'établissement. */
+  var PALETTE = ["#35d9a4", "#45b8f5", "#a78bfa", "#f2b544", "#f2716f", "#6fd6c8", "#c9a227"];
+  function filColor(f) {
+    var list = (window.ETAB ? ETAB.filieresEffectives() : []).map(function (x) { return x.libelle; });
+    var i = list.indexOf(f);
+    if (i < 0) {
+      var c = String(f || "");
+      var m = c.match(/\(([^)]+)\)/);
+      if (m) {
+        var code = m[1].toUpperCase();
+        var j = (window.ETAB ? ETAB.filieresEffectives() : []).map(function (x) { return x.code; }).indexOf(code);
+        if (j >= 0) i = j;
+      }
+    }
+    if (i < 0) return "#7c8ea3";
+    return PALETTE[i % PALETTE.length];
+  }
   function shortFil(f) {
     if (!f) return "—";
-    if (/Bac Pro/i.test(f)) return "Bac Pro";
-    var m = f.match(/\(([^)]+)\)/);
+    var m = String(f).match(/\(([^)]+)\)/);
     if (m) return m[1];
-    if (/photovolta/i.test(f)) return "TSPV";
-    if (/bâtiment|batiment/i.test(f)) return "EEB";
-    if (/Bac Pro/i.test(f)) return "Bac Pro";
-    return f;
+    var t = String(f).trim();
+    if (t.length <= 8) return t;
+    return t.split(/[\s\-']+/).filter(Boolean).map(function (w) { return w.charAt(0); })
+      .join("").toUpperCase().slice(0, 5);
   }
   function scopeTag(s) {
     var c = { Stagiaire: "green", Candidat: "blue", Sortant: "red", Lauréat: "violet" }[s] || "";
@@ -185,7 +230,7 @@
       { id: "sortants", label: "Sortants", icon: "door", count: fmt(S.length) },
       { id: "laureats", label: "Lauréats", icon: "medal", count: fmt(L.length) }
     ] },
-    { group: "Vie de l'institut", items: [
+    { group: "Vie scolaire", items: [
       { id: "internat", label: "Internat", icon: "bed", count: fmt(EFF.internes || 0) },
       { id: "internes", label: "Liste des internes", icon: "list" },
       { id: "absences", label: "Feuille d'absence", icon: "calendar" },
@@ -193,7 +238,7 @@
       { id: "sante", label: "Santé scolaire", icon: "shield" },
       { id: "stage", label: "Stage", icon: "door" },
       { id: "emploi", label: "Emploi du temps", icon: "calendar", count: String(((window.EDT_DATA || {}).semaines || []).length) },
-      { id: "programme", label: "Programme de formation", icon: "cap", count: ((window.PROG_DATA || {}).nbModules || "") },
+      { id: "programme", label: "Programme de formation", icon: "cap" },
       { id: "certificats", label: "Certificats & attestations", icon: "cap" },
       { id: "actualites", label: "Actualités & vie scolaire", icon: "grid" }
     ] },
@@ -201,17 +246,42 @@
       { id: "doublons", label: "Doublons", icon: "copy", count: fmt((DB.doublons || []).length / 2) },
       { id: "controle", label: "Contrôle", icon: "shield", count: fmt((DB.controle || []).length) }
     ] },
+    { group: "Administration", items: [
+      { id: "etablissement", label: "Réglages & établissements", icon: "shield" },
+      { id: "import", label: "Import Excel", icon: "list" },
+      { id: "documents", label: "Documents", icon: "copy" }
+    ] },
     { group: "Compte", items: [
       { id: "plan2030", label: "Plan 2030", icon: "leaf" },
       { id: "utilisateurs", label: "Utilisateurs & accès", icon: "shield" }
     ] }
   ];
 
+  /* compteurs de la barre latérale : recalculés à chaque rendu, les imports
+     et les réglages pouvant changer le nombre de fiches et de groupes. */
+  function navCount(id, defaut) {
+    switch (id) {
+      case "recherche": return fmt(TOTAL_REC);
+      case "effectifs": return fmt(P.length);
+      case "groupes": return String(Object.keys(P.reduce(function (a, p) { if (p.groupe) a[p.groupe] = 1; return a; }, {})).length);
+      case "admis": return fmt(EFF.stagiaires || 0);
+      case "bacpro": return fmt(EFF.bacpro || 0);
+      case "internat": return fmt(EFF.internes || 0);
+      case "tauxabs": return (window.ABSENCES && ABSENCES.source) ? String(Object.keys(ABSENCES.source().groupes || {}).length || "") : (defaut || "");
+      case "sortants": return fmt(S.length);
+      case "laureats": return fmt(L.length);
+      default: return defaut || "";
+    }
+  }
+  function anneeScolaire() { return (window.ETAB && ETAB.annee()) || "2026/2027"; }
+
   function renderNav() {
     $("#nav").innerHTML = NAV.filter(function (g) { return g.group !== "Compte" || admin(); }).map(function (g) {
       return '<div class="nav-group"><p>' + esc(g.group) + "</p>" + g.items.map(function (it) {
+        var c = navCount(it.id, it.count);
         return '<a href="#' + it.id + '" data-view="' + it.id + '">' + icon(it.icon) +
-          "<span>" + esc(it.label) + "</span>" + (it.count ? '<span class="count">' + it.count + "</span>" : "") + "</a>";
+          "<span>" + esc(String(it.label).replace(/2026\/2027/g, anneeScolaire())) + "</span>" +
+          (c ? '<span class="count">' + c + "</span>" : "") + "</a>";
       }).join("") + "</div>";
     }).join("");
   }
@@ -228,13 +298,13 @@
   };
 
   var TITLES = {
-    dashboard: ["Tableau de bord", "Effectifs 2026/2027 de l'institut, calculés à partir des données de l'application."],
+    dashboard: ["Tableau de bord", "Effectifs 2026/2027 de l'établissement, calculés à partir des données de l'application."],
     recherche: ["Recherche d'un stagiaire", "Nom, nom en arabe, CIN, code Massar, téléphone, e-mail, groupe ou filière."],
     groupes: ["Groupes", "Les groupes de l'année, avec export Word et PDF de chaque liste."],
     groupe: ["Groupe", "Liste du groupe, export Word et PDF."],
     effectifs: ["Effectifs 2026/2027", "Les " + fmt(P.length) + " personnes de l'année : stagiaires admis et élèves de Bac Pro."],
     admis: ["Stagiaires admis", "Stagiaires inscrits en 2026/2027, hors élèves de Bac Pro et hors sortants."],
-    bacpro: ["Bac Pro — Lycée Al Manar", "Élèves qui suivent uniquement les matières professionnelles à l'institut."],
+    bacpro: ["Bac Pro — Lycée Al Manar", "Élèves qui suivent uniquement les matières professionnelles dans l'établissement."],
     sortants: ["Sortants", "Abandons et départs signalés, exclus des effectifs."],
     laureats: ["Lauréats 2021-2025", "Base nominative des diplômés."],
     internat: ["Internat", "Internes reconnus dans la base et présence mois par mois."],
@@ -245,12 +315,15 @@
     stage: ["Stage — avancement et registre", "Jauges par groupe, entreprises et villes, registre détaillé, export Word et PDF."],
     emploi: ["Emploi du temps", "Vue générale de la semaine, tableau par groupe, recherche par module, groupe ou formateur."],
     programme: ["Programme de formation", "Modules et durées par filière et par année, croisés avec les groupes de l'emploi du temps, export Word et PDF."],
-    certificats: ["Certificats & attestations", "Attestation de scolarité d'après le modèle de l'institut, Word et PDF."],
+    certificats: ["Certificats & attestations", "Attestation de scolarité d'après le modèle de l'établissement, Word et PDF."],
     actualites: ["Actualités et vie scolaire", "Publications internes saisies à la main."],
     doublons: ["Doublons", "Personnes présentes dans deux fichiers sources."],
     plan2030: ["Plan 2030", "Bilan carbone et objectifs de réduction : les champs restent vides tant que les chiffres réels ne sont pas saisis."],
     utilisateurs: ["Utilisateurs & accès", "Comptes de ce poste, photo de profil, thème clair ou sombre. Tout reste en local."],
-    controle: ["Contrôle de la fusion", "Ce que la fusion garantit, et ce qu'elle ne garantit pas."]
+    controle: ["Contrôle de la fusion", "Ce que la fusion garantit, et ce qu'elle ne garantit pas."],
+    etablissement: ["Établissement & réglages", "Nom, année scolaire, filières et groupes de l'établissement ouvert. Chaque établissement a ses propres données."],
+    import: ["Import Excel", "Importer les fichiers de l'établissement (absences, stagiaires, groupes), avec correspondance des colonnes et aperçu."],
+    documents: ["Documents", "Emplois du temps, listes imprimées et maquettes déposés en Word, PDF ou image : conservés, consultables, téléchargeables."]
   };
 
   function setHeader() {
@@ -259,12 +332,15 @@
       var rows = groupRows(state.group);
       t = ["Groupe " + state.group, (rows[0] ? rows[0].filiere + " · " + rows[0].annee + " année · " : "") + rows.length + " personnes"];
     }
-    $("#pageTitle").textContent = t[0];
-    $("#pageSub").textContent = t[1];
+    $("#pageTitle").textContent = String(t[0]).replace(/2026\/2027/g, anneeScolaire());
+    $("#pageSub").textContent = String(t[1]).replace(/2026\/2027/g, anneeScolaire());
     $$("#nav a").forEach(function (a) { a.classList.toggle("active", a.dataset.view === state.view); });
-    $("#topRight").innerHTML =
-      '<span class="badge"><span class="dot"></span>Données du <b>' + esc(dateCourte(META.dateClasseur)) + "</b></span>" +
-      '<span class="badge">' + fmt(TOTAL_REC) + " fiches</span>";
+    $("#topRight").innerHTML = META.dateClasseur
+      ? '<span class="badge"><span class="dot"></span>Données du <b>' + esc(dateCourte(META.dateClasseur)) + "</b></span>" +
+        '<span class="badge">Extraction du <b>' + esc(dateCourte(META.genereLe)) + "</b></span>" +
+        '<span class="badge">' + fmt(TOTAL_REC) + " fiches</span>"
+      : '<span class="badge"><span class="dot"></span>Données locales</span>' +
+        '<span class="badge">' + fmt(TOTAL_REC) + " fiche" + (TOTAL_REC > 1 ? "s" : "") + "</span>";
   }
 
   /* ------------------------------------------------------------ graphiques */
@@ -376,13 +452,14 @@
       .filter(function (r) { return r.value > 0; });
     var regTotal = reg.reduce(function (s, r) { return s + r.value; }, 0);
 
+    var demo = !window.ETAB || ETAB.profil().demo;
     var kpis = [
       { label: "Effectif 2026/2027", value: fmt(n), sub: (EFF.stagiaires || 0) + " stagiaires + " + (EFF.bacpro || 0) + " Bac Pro", cls: "green" },
       { label: "Stagiaires admis", value: fmt(EFF.stagiaires || 0), sub: "inscrits cette année", cls: "" },
-      { label: "Élèves de Bac Pro", value: fmt(EFF.bacpro || 0), sub: "Lycée Al Manar", cls: "warn" },
+      { label: "Élèves de Bac Pro", value: fmt(EFF.bacpro || 0), sub: demo ? "Lycée Al Manar" : "matières professionnelles", cls: "warn" },
       { label: "Filles", value: fmt(filles), sub: pct(filles, n) + " de l'effectif", cls: "" },
       { label: "Internes", value: fmt(internes), sub: pct(internes, n) + " de l'effectif", cls: "violet" },
-      { label: "Lauréats " + (PROMOS.length ? String(PROMOS[0]) + "-2026" : "2022-2026"), value: fmt(L.length + (promo2026 || 0)), sub: fmt(L.length) + " fiches nominatives", cls: "green" }
+      { label: "Lauréats" + (PROMOS.length ? " " + String(PROMOS[0]) + "-2026" : ""), value: fmt(L.length + (L.length ? (promo2026 || 0) : 0)), sub: fmt(L.length) + " fiches nominatives", cls: "green" }
     ];
 
     var html = '<div class="grid kpis">' + kpis.map(function (k) {
@@ -424,6 +501,13 @@
 
     /* internat */
     var chambres = sortDesc(countBy(DB.internat || [], function (r) { return get(r, "Chambre"); })).slice(0, 6);
+    if (!demo) {
+      html += '<div class="card span-5"><div class="card-head"><h3>Internat et externat</h3><span class="hint">import</span></div>' +
+        '<div class="donut-wrap">' + donut([{ label: "Internes", value: internes, color: "#35d9a4" }, { label: "Externes", value: n - internes, color: "#2b3b4b" }], n, "EFFECTIF") +
+        legend([{ label: "Internes", value: internes, color: "#35d9a4" }, { label: "Externes", value: n - internes, color: "#2b3b4b" }], n) + "</div>" +
+        '<p class="dim" style="font-size:11.5px;margin:12px 0 8px">Aucune liste d\'internat importée pour cet établissement : ' +
+        "les internes sont comptés d'après la colonne « Internat » du fichier des stagiaires.</p></div>";
+    } else {
     html += '<div class="card span-5"><div class="card-head"><h3>Internat et externat</h3><span class="hint">jeu de démonstration</span></div>' +
       '<div class="donut-wrap">' + donut([{ label: "Internes", value: internes, color: "#35d9a4" }, { label: "Externes", value: n - internes, color: "#2b3b4b" }], n, "EFFECTIF") +
       legend([{ label: "Internes", value: internes, color: "#35d9a4" }, { label: "Externes", value: n - internes, color: "#2b3b4b" }], n) + "</div>" +
@@ -432,20 +516,23 @@
       '<div class="stat"><div class="l">Internes garçons</div><div class="v">' + fmt(P.filter(function (p) { return /^i/i.test(p.internat) && /^m/i.test(p.genre); }).length) + '</div></div></div>' +
       '<p class="dim" style="font-size:11.5px;margin:12px 0 8px">' + fmt((DB.internat || []).length) + " lignes dans la base internat, " + fmt(internes) + " internes reconnus.</p>" +
       bars(chambres, 0) + "</div>";
+    }
 
     /* évolution */
-    html += '<div class="card span-7"><div class="card-head"><h3>Évolution des effectifs 2019-2026</h3><span class="hint">autre périmètre, ne se cumule pas avec 2026/2027</span></div>' +
-      lineChart(evoPts, evoLab, { color: "#45b8f5", id: "evo" }) + "</div>";
+    if (demo) {
+      html += '<div class="card span-7"><div class="card-head"><h3>Évolution des effectifs 2019-2026</h3><span class="hint">autre périmètre, ne se cumule pas avec 2026/2027</span></div>' +
+        lineChart(evoPts, evoLab, { color: "#45b8f5", id: "evo" }) + "</div>";
+    }
 
     /* lauréats */
     var promItems = promo.map(function (p) { return { label: p.label, value: p.value }; });
-    html += '<div class="card span-5"><div class="card-head"><h3>Lauréats par promotion</h3><span class="hint">2021-2025 nominatifs</span></div>' +
+    if (demo) html += '<div class="card span-5"><div class="card-head"><h3>Lauréats par promotion</h3><span class="hint">2021-2025 nominatifs</span></div>' +
       bars(promItems, 0, "alt") +
       (promo2026 ? '<p class="dim" style="font-size:11.5px;margin:12px 0 0">2026 : <b style="color:var(--muted)">' + fmt(promo2026) + "</b> diplômés, sans détail nominatif dans le classeur.</p>" : "") +
       "</div>";
 
     /* régions */
-    html += '<div class="card span-12"><div class="card-head"><h3>Lieu de naissance par région</h3><span class="hint">' +
+    if (demo) html += '<div class="card span-12"><div class="card-head"><h3>Lieu de naissance par région</h3><span class="hint">' +
       fmt(regTotal) + " personnes nées au Maroc sur " + fmt(n) + "</span></div>" +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 34px">' + bars(reg.slice(0, 6)) + bars(reg.slice(6), 0, "alt") + "</div>" +
       '<p class="dim" style="font-size:11.5px;margin:14px 0 0">Découpage par région administrative à partir de la colonne « Ville Naissance ». Cas particuliers (naissances hors Maroc, Bac Pro non renseigné) détaillés dans l\'onglet Contrôle.</p></div>';
@@ -617,7 +704,7 @@
     }
     var corps = (mode === "edit" && p) ? ficheForm(p) :
       sec("Identité", identite) + sec("Coordonnées", coord) + sec("Scolarité", clean(scolarite)) +
-      sec("Vie à l'institut", clean(vie)) + sec("Traçabilité", clean(src));
+      sec("Vie dans l'établissement", clean(vie)) + sec("Traçabilité", clean(src));
     DRAWER.innerHTML = '<div class="drawer-head">' +
       '<button class="close" data-close="1" aria-label="Fermer">×</button>' +
       "<h2>" + esc([r.nom, r.prenom].filter(Boolean).join(" ") || "Sans nom") + "</h2>" +
@@ -762,7 +849,7 @@
   function viewBacPro() {
     var rows = DB.bacpro || [];
     var html = '<div class="note" style="margin-bottom:14px">' + icon("shield") +
-      "<div><b>Périmètre.</b> Ces " + rows.length + " élèves suivent uniquement les matières professionnelles à l'institut. Ils ne sont pas des stagiaires : ils figurent dans l'effectif 2026/2027 et dans l'onglet Recherche, mais pas dans les listes d'admis. Leurs fichiers ne contiennent ni e-mail ni CIN ; les fiches tuteur sont jointes par code Massar.</div></div>";
+      "<div><b>Périmètre.</b> Ces " + rows.length + " élèves suivent uniquement les matières professionnelles à l'établissement. Ils ne sont pas des stagiaires : ils figurent dans l'effectif 2026/2027 et dans l'onglet Recherche, mais pas dans les listes d'admis. Leurs fichiers ne contiennent ni e-mail ni CIN ; les fiches tuteur sont jointes par code Massar.</div></div>";
     html += '<div class="table-wrap"><div class="table-scroll"><table><thead><tr>' +
       "<th>Section</th><th>Élève (arabe)</th><th>Code Massar</th><th>Naissance</th><th>Sexe</th><th>Tuteur</th><th>Téléphone tuteur</th><th>Profession</th>" +
       "</tr></thead><tbody>" + rows.map(function (r) {
@@ -867,9 +954,10 @@
     if (!m) return String(s || "—");
     return m[1] + "/" + m[2] + "/" + m[3] + (m[4] ? " à " + m[4] : "");
   }
-  /* Date des données de l'application. */
+  /* Les deux dates, toujours nommées : la date du classeur n'est pas celle de l'extraction. */
   function ligneDates() {
-    return "Données du " + dateCourte(META.dateClasseur);
+    return "Données du " + dateCourte(META.dateClasseur) +
+      " · Extraction du " + dateCourte(META.genereLe);
   }
   function groupRows(code) {
     return P.filter(function (p) { return p.groupe === code; });
@@ -1035,7 +1123,7 @@
      chaque module démarre vide et affiche « aucune donnée pour le moment ».
      =========================================================================== */
 
-  var MOD_KEY = "sgs.modules.v1";
+  var MOD_KEY = (window.ETAB ? ETAB.ns("modules.v1") : "sgs.modules.v1");
   var MOD = { certificats: [], emploi: [], actualites: [], absences: [], sante: [], stage: [], stageMeta: null, stagePrev: null };
   var MOD_OK = true, MOD_ERR = "", MOD_FLASH = "";
   var MODSEL = { edtGroupe: "", edtSemaine: "", absGroupe: "", absSemaine: "", absNum: "", absNumEdit: false, certQ: "", certDate: "", intGroupe: "", santeQ: "", santeGroupe: "", santeEdit: "", santeForm: {}, stageQ: "", stageGroupe: "", stageEdit: "", stageForm: {}, imp: null, impMap: {} };
@@ -1051,7 +1139,7 @@
   function modLoad() {
     try {
       var raw = localStorage.getItem(MOD_KEY);
-      if (!raw) { modSeed(); modSave(); }
+      if (!raw) { if (!window.ETAB || ETAB.profil().demo) modSeed(); modSave(); }
       if (raw) {
         var o = JSON.parse(raw) || {};
         ["certificats", "emploi", "actualites", "absences", "sante", "stage"].forEach(function (k) {
@@ -1108,7 +1196,12 @@
   }
 
   function modSave() {
-    try { localStorage.setItem(MOD_KEY, JSON.stringify(MOD)); MOD_OK = true; return true; }
+    try {
+      var copie = {};
+      Object.keys(MOD).forEach(function (k) { copie[k] = MOD[k]; });
+      copie.absences = (MOD.absences || []).filter(function (a) { return !a._import; });
+      localStorage.setItem(MOD_KEY, JSON.stringify(copie)); MOD_OK = true; return true;
+    }
     catch (e) { MOD_OK = false; MOD_ERR = String((e && e.message) || e); return false; }
   }
   function modId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1235,8 +1328,8 @@
       }
     }
     var sel = (MODSEL.certSel === 0 || MODSEL.certSel) ? P[parseInt(MODSEL.certSel, 10)] : null;
-    var h = '<div class="card"><div class="card-head"><h3>Attestation de scolarité</h3><span class="hint">modèle de l\'institut · Word et PDF</span></div>' +
-      '<p class="dim" style="margin:0 0 12px">Reprise exacte du modèle de l\'institut (en-tête officiel, corps, pied de page). Les champs viennent de la base ; le niveau suit le type de cycle (TS = cycle Technicien Spécialisé, T = Technicien). La date « Fait le » est saisie à la main.</p>' +
+    var h = '<div class="card"><div class="card-head"><h3>Attestation de scolarité</h3><span class="hint">modèle de l\'établissement · Word et PDF</span></div>' +
+      '<p class="dim" style="margin:0 0 12px">Reprise exacte du modèle de l\'établissement (en-tête officiel, corps, pied de page). Les champs viennent de la base ; le niveau suit le type de cycle (TS = cycle Technicien Spécialisé, T = Technicien). La date « Fait le » est saisie à la main.</p>' +
       '<div class="grid2">' +
       fld("Stagiaire (nom, CIN, Massar ou groupe)", '<input type="text" data-mod-sel="certQ" value="' + esc(q) + '" placeholder="ex. EL MOUDDEN ou XX100001">') +
       fld("Fait le", '<input type="text" data-mod-sel="certDate" value="' + esc(attDate()) + '" placeholder="JJ/MM/AAAA">') +
@@ -1578,7 +1671,7 @@
     var g = MODSEL.absGroupe || "";
     var s = semaineLundi(MODSEL.absSemaine);
     var h = '<div class="card"><div class="card-head"><h3>Feuille d\'absence hebdomadaire</h3><span class="hint">une page A4 paysage par groupe</span></div>' +
-      '<p class="dim" style="margin:0 0 12px">Le document reprend le modèle de l\'institut : 24 lignes, colonnes du lundi au samedi, lignes CODE MODULE, FORMATEUR et EMARGEMENT, article 16. Les noms viennent de la base, les internes sont marqués (Interne). Aucune ligne n\'est inventée.</p>' +
+      '<p class="dim" style="margin:0 0 12px">Le document reprend le modèle de l\'établissement : 24 lignes, colonnes du lundi au samedi, lignes CODE MODULE, FORMATEUR et EMARGEMENT, article 16. Les noms viennent de la base, les internes sont marqués (Interne). Aucune ligne n\'est inventée.</p>' +
       '<div class="grid2">' +
       fld("Groupe", sel('data-mod-sel="absGroupe"', groupes, g, "— choisir —")) +
       fld("Semaine du (lundi)", '<input type="date" data-mod-sel="absSemaine" value="' + esc(s) + '">') +
@@ -1591,6 +1684,31 @@
       h += '<div class="hstack" style="margin-top:12px"><button class="btn primary" data-mod="abs-docx">Word — ' + esc(g) + "</button>" +
         '<button class="btn primary" data-mod="abs-pdf">PDF — ' + esc(g) + "</button></div>" +
         '<p class="dim" style="margin-top:10px">' + rows.length + " stagiaire" + (rows.length > 1 ? "s" : "") + " dans " + esc(g) + ", sur 24 lignes. Niveau : " + esc(Fiches.niveauTexte(g)) + ".</p>";
+    }
+    /* registre des absences importées (etab.js) : les lignes du fichier de
+       l'établissement, filtrées sur le groupe choisi ci-dessus. */
+    var impA = (window.ETAB ? ETAB.absencesImportees() : []);
+    if (impA.length) {
+      var lstA = impA.filter(function (a) { return !g || a.groupe === g; }).sort(function (a, b) {
+        return String(b.date).localeCompare(String(a.date));
+      });
+      var heures = lstA.reduce(function (t, a) { return t + (parseFloat(String(a.creneaux || "").replace(",", ".")) || 0); }, 0);
+      h += '<div class="card" style="margin-top:16px"><div class="card-head"><h3>Absences importées</h3>' +
+        '<span class="hint">' + fmt(lstA.length) + " ligne(s)" + (g ? " · groupe " + esc(g) : "") + "</span></div>" +
+        '<p class="dim" style="margin:0 0 12px">Lignes apportées par les fichiers importés dans « Import Excel ». ' +
+        "Elles ne modifient pas la feuille imprimée : elles servent de registre et de justificatif.</p>" +
+        (lstA.length
+          ? '<div class="table-wrap"><table class="mini"><thead><tr><th>Date</th><th>Stagiaire</th><th>Groupe</th>' +
+            "<th>Créneaux / heures</th><th>Motif</th><th>Justification</th></tr></thead><tbody>" +
+            lstA.slice(0, 60).map(function (a) {
+              return "<tr><td>" + esc(dateCourte(a.date)) + "</td><td>" + esc(a.nom) + "</td><td>" + esc(a.groupe || "—") +
+                "</td><td>" + esc(a.creneaux || "—") + "</td><td>" + esc(a.motif || "") + "</td><td>" + esc(a.just || "—") + "</td></tr>";
+            }).join("") + "</tbody></table></div>" +
+            (lstA.length > 60 ? '<p class="dim">Aperçu limité à 60 lignes sur ' + fmt(lstA.length) + ".</p>" : "") +
+            '<p class="dim" style="margin:10px 0 0">Total saisi : ' + fmt(Math.round(heures * 10) / 10) + " heure(s) sur " +
+            fmt(lstA.length) + " absence(s).</p>"
+          : '<div class="empty"><b>Aucune absence importée pour ce groupe</b>Choisissez un autre groupe, ou importez un fichier d\'absences.</div>') +
+        "</div>";
     }
     var g1 = groupesAnnee("1"), g2 = groupesAnnee("2");
     h += '<div class="hstack" style="margin-top:16px"><button class="btn" data-mod="abs-all-docx">Tous les groupes — Word</button>' +
@@ -2159,6 +2277,10 @@
     dl.innerHTML = modDatalist();
     document.body.appendChild(dl);
     modLoad();
+    /* absences importées : ajoutées à la feuille d'absence, jamais réenregistrées */
+    if (window.ETAB) {
+      try { MOD.absences = (MOD.absences || []).concat(ETAB.absencesImportees()); } catch (e) { }
+    }
   })();
 
   /* ---------------------------------------------------------------- internat */
@@ -2332,7 +2454,7 @@
       }).join("") +
       "</div></div>";
 
-    h += '<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Indicateurs de l\'institut</h3>' +
+    h += '<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Indicateurs de l\'établissement</h3>' +
       '<span class="hint">aucune donnée interne</span></div>' +
       '<div class="plan-grid">' +
       '<div class="plan-kpi"><div class="l">Empreinte carbone</div>' + vide(p.empreinte, " tCO₂e") + '<div class="s">année de base ' + esc(p.debut) + "</div></div>" +
@@ -2340,7 +2462,7 @@
       '<div class="plan-kpi"><div class="l">Réduction visée</div>' + (p.complet ? '<span class="v">' + String(p.reduction).replace(".", ",") + " tCO₂e</span>" : '<span class="v vide">À compléter</span>') + '<div class="s">empreinte × objectif</div></div>' +
       "</div></div>";
 
-    h += '<div class="card"><div class="card-head"><h3>Saisie des indicateurs de l\'institut</h3><span class="hint">enregistré sur ce poste</span></div>' +
+    h += '<div class="card"><div class="card-head"><h3>Saisie des indicateurs de l\'établissement</h3><span class="hint">enregistré sur ce poste</span></div>' +
       '<div class="grid2">' +
       '<label class="field"><span>Année de base</span><input type="text" data-plan="anneeBase" value="' + esc(brut.anneeBase || "2026") + '" placeholder="2026"></label>' +
       '<label class="field"><span>Empreinte carbone (tCO₂e)</span><input type="text" data-plan="empreinte" value="' + esc(brut.empreinte || "") + '" placeholder="à saisir"></label>' +
@@ -2658,6 +2780,9 @@
       case "certificats": return viewCertificats();
       case "actualites": return viewActualites();
       case "utilisateurs": return viewUtilisateurs();
+      case "etablissement": return window.ETABUI ? (window.ETABUI.brancher(), window.ETABUI.viewEtablissement()) : "";
+      case "import": return window.ETABUI ? (window.ETABUI.brancher(), window.ETABUI.viewImport()) : "";
+      case "documents": return window.ETABUI ? (window.ETABUI.brancher(), window.ETABUI.viewDocuments()) : "";
       case "plan2030": return viewPlan2030();
       default: return viewDashboard();
     }
@@ -2796,16 +2921,112 @@
   });
   window.addEventListener("hashchange", route);
 
+  /* ------------------------------------------- interface pour les modules */
+  /* Le nom et l'année de l'établissement ouvert remplacent les valeurs de
+     démonstration dans la barre latérale et le titre de la fenêtre. */
+  function majPied() {
+    var demo = !window.ETAB || ETAB.profil().demo;
+    var pied = $("#foot");
+    if (!pied) return;
+    if (demo) {
+      pied.innerHTML = "Source : <b>" + esc(META.fichier || "—") + "</b><br>Données du " +
+        esc(dateCourte(META.dateClasseur)) + "<br>Extraction du " + esc(dateHeureCourte(META.genereLe)) +
+        "<br>Application autonome, sans Internet.";
+    } else {
+      var ni = window.ETAB ? ETAB.imports().length : 0;
+      pied.innerHTML = "Établissement : <b>" + esc(window.ETAB ? ETAB.nom() : "") + "</b><br>" +
+        (ni ? fmt(ni) + " import(s) · " + fmt(ETAB.docs().length) + " document(s)<br>" : "") +
+        "Tout est enregistré dans ce navigateur, sur ce poste.<br>Application autonome, sans Internet.";
+    }
+  }
+  function majChrome() {
+    var b = $(".brand-text b"), sp = $(".brand-text span");
+    if (b) b.textContent = (window.ETAB ? ETAB.nomCourt() : "Établissement");
+    if (sp) sp.textContent = "Année scolaire " + anneeScolaire() + " · Base stagiaires et vie scolaire";
+    majPied();
+    document.title = "SGS ASRI — Système de gestion de la scolarité " + anneeScolaire();
+  }
+
+  /* Après un import ou un changement d'établissement : on reconstruit les
+     fiches et les chiffres, puis on redessine sans recharger la page. */
+  function recharger() {
+    try {
+      chargerDonnees();
+      if (AUTH) {
+        try { AUTH.appliquerSurcharges(P); } catch (e) { }
+        P.forEach(function (p) { p._cle = AUTH.cle(p); });
+      }
+      construireREC();
+      TITLES.effectifs = ["Effectifs " + anneeScolaire(),
+        "Les " + fmt(P.length) + " personnes de l'année : stagiaires admis et élèves de Bac Pro."];
+      TITLES.admis = ["Stagiaires admis", "Stagiaires inscrits en " + anneeScolaire() + ", hors élèves de Bac Pro et hors sortants."];
+    } catch (e) { }
+    renderChip();
+    renderNav();
+    majChrome();
+    render();
+  }
+
+  window.SGS = { render: render, recharger: recharger, majChrome: majChrome, admin: admin };
+
   /* ----------------------------------------------------------------- démarrage */
   function demarrerApp() {
     MOI = AUTH ? AUTH.session() : null;
     renderChip();
     renderNav();
-    $("#foot").innerHTML = "Données du " +
-      esc(dateCourte(META.dateClasseur)) +
-      "<br>Application autonome, sans Internet.";
+    majChrome();
+    majPied();
     if (!location.hash) location.hash = "#dashboard";
     route();
+  }
+  /* --------------------------------------------------- premier lancement */
+  /* Aucun établissement : l'application s'ouvre sur la création du premier,
+     puis reste vide jusqu'aux imports. */
+  function ecranPremierLancement() {
+    var app = document.querySelector(".app");
+    if (app) app.style.display = "none";
+    var annee = window.ETAB ? ETAB.anneeParDefaut() : "";
+    var d = document.createElement("div");
+    d.className = "first-run";
+    d.innerHTML = '<form class="fr-card" id="frForm" autocomplete="off">' +
+      '<div class="fr-logo"><img src="assets/img/logo.png" alt="SGS ASRI"></div>' +
+      '<h1>Créer l\'établissement</h1>' +
+      '<p class="fr-lead">Cette application ne contient aucune donnée. Indiquez l\'établissement, puis importez ses ' +
+      "fichiers — stagiaires, absences, groupes, emploi du temps. Tout reste dans ce navigateur, sur ce poste.</p>" +
+      '<label class="field wide"><span>Nom de l\'établissement</span>' +
+      '<input type="text" id="frNom" maxlength="90" placeholder="Ex. Centre de formation professionnelle" required></label>' +
+      '<div class="grid2">' +
+      '<label class="field"><span>Nom court (barre latérale)</span><input type="text" id="frCourt" maxlength="40" placeholder="facultatif"></label>' +
+      '<label class="field"><span>Année scolaire</span><input type="text" id="frAnnee" maxlength="14" value="' + esc(annee) + '"></label>' +
+      '<label class="field"><span>Ville</span><input type="text" id="frVille" maxlength="60" placeholder="facultatif"></label>' +
+      "</div>" +
+      '<div class="fr-err" id="frErr"></div>' +
+      '<button class="btn primary fr-go" type="submit">Créer et ouvrir</button>' +
+      '<p class="fr-note">Aucune donnée de démonstration n\'est livrée avec l\'application. ' +
+      "Les filières, groupes, personnes et emplois du temps viennent de vos fichiers.</p>" +
+      '<p class="fr-foot">© ASRI ABDELILAH — Tous droits réservés ®</p>' +
+      "</form>";
+    document.body.appendChild(d);
+    document.getElementById("frForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var nom = (document.getElementById("frNom").value || "").trim();
+      var err = document.getElementById("frErr");
+      if (!nom) { err.textContent = "Indiquez le nom de l'établissement."; return; }
+      window.ETAB.creer({
+        nom: nom,
+        nomCourt: (document.getElementById("frCourt").value || "").trim(),
+        annee: (document.getElementById("frAnnee").value || "").trim() || window.ETAB.anneeParDefaut(),
+        ville: (document.getElementById("frVille").value || "").trim()
+      });
+      window.location.reload();
+    });
+    var f = document.getElementById("frNom");
+    if (f) f.focus();
+  }
+
+  if (window.ETAB && ETAB.aucun && ETAB.aucun()) {
+    ecranPremierLancement();
+    return;
   }
   if (AUTH && !AUTH.session()) {
     /* aucun compte : écran de création ; sinon écran de connexion */

@@ -5,6 +5,14 @@
 (function () {
   "use strict";
 
+  /* nom et année de l'établissement ouvert (etab.js) */
+  function etabNom() {
+    try { return (window.ETAB && ETAB.nom()) || etabNom(); } catch (e) { return etabNom(); }
+  }
+  function anScol() {
+    try { return (window.ETAB && ETAB.annee()) || "2026/2027"; } catch (e) { return "2026/2027"; }
+  }
+
   /* ------------------------------------------------------------- utilitaires */
   var CRC_TABLE = (function () {
     var t = new Uint32Array(256);
@@ -140,8 +148,8 @@
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       "<w:hdr " + NS + ">" +
       '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="60"/></w:pPr>' + logo + "</w:p>" +
-      par("Établissement de formation professionnelle", { align: "center", size: 22, bold: true, color: "1F3A56", before: 0, after: 0 }) +
-      par("Année scolaire 2026/2027", { align: "center", size: 18, color: "5B6B7C", before: 0, after: 120 }) +
+      par(etabNom(), { align: "center", size: 22, bold: true, color: "1F3A56", before: 0, after: 0 }) +
+      par("Année scolaire " + anScol(), { align: "center", size: 18, color: "5B6B7C", before: 0, after: 120 }) +
       "</w:hdr>";
   }
 
@@ -330,14 +338,14 @@
     ctx.textAlign = "right";
     ctx.fillStyle = "#1F3A56";
     ctx.font = "bold 26px Quicksand, Ubuntu, sans-serif";
-    ctx.fillText("Établissement de formation professionnelle", rx, y + 30);
+    ctx.fillText(etabNom(), rx, y + 30);
     ctx.fillStyle = "#5B6B7C";
     ctx.font = "17px Ubuntu, sans-serif";
     ctx.fillText("", rx, y + 58);
     ctx.fillText("", rx, y + 80);
     ctx.fillStyle = "#12283C";
     ctx.font = "bold 19px Ubuntu, sans-serif";
-    ctx.fillText("Année scolaire 2026/2027", rx, y + 108);
+    ctx.fillText("Année scolaire " + anScol(), rx, y + 108);
 
     var lineY = y + 132;
     ctx.strokeStyle = "#C9D6E2"; ctx.lineWidth = 2;
@@ -536,21 +544,23 @@
     var PX = DBX.personnes || [];
 
     /* ---------------------------------------------------------- configuration */
-    /* Libellés repris tels quels du modèle Word (filière + code de groupe). */
-    var GROUPES = [
-      { code: "SES11", groupe: "SES11", filiere: "Systèmes Energie Solaire (SES)" },
-      { code: "SES12", groupe: "SES12", filiere: "Systèmes Energie Solaire (SES)" },
-      { code: "SES21", groupe: "SES21", filiere: "Systèmes Energie Solaire (SES)" },
-      { code: "SES22", groupe: "SES22", filiere: "Systèmes Energie Solaire (SES)" },
-      { code: "EE11", groupe: "EE11", filiere: "Efficacité Énergétique (EE)" },
-      { code: "EE21", groupe: "EE21", filiere: "Efficacité Énergétique (EE)" },
-      { code: "SEO11", groupe: "SEO11", filiere: "Systèmes Éoliens (SEO)" },
-      { code: "SEO21", groupe: "SEO21", filiere: "Systèmes Éoliens (SEO)" },
-      { code: "TSPV11", groupe: "TSPV11", filiere: "Technicien des systèmes photovoltaïques" },
-      { code: "TSPV21", groupe: "TSPV21", filiere: "Technicien des systèmes photovoltaïques" },
-      { code: "BPR1", groupe: "BPR1", filiere: "Bac Pro (matières professionnelles)" },
-      { code: "BPR2", groupe: "BPR2", filiere: "Bac Pro (matières professionnelles)" }
-    ];
+    /* Groupes et filières : rien n'est codé en dur, tout vient des fiches
+       (démonstration ou imports de l'établissement). */
+    var GROUPES = (function () {
+      var par = {}, out = [];
+      var toutes = PX.slice();
+      if (window.ETAB) {
+        try { toutes = toutes.concat(ETAB.personnesImportees()); } catch (e) { }
+      }
+      toutes.forEach(function (p) {
+        var c = String(p.groupe || "").toUpperCase();
+        if (!c || par[c]) return;
+        par[c] = 1;
+        out.push({ code: c, groupe: c, filiere: p.filiere || "" });
+      });
+      out.sort(function (a, b) { return a.code.localeCompare(b.code, "fr", { numeric: true }); });
+      return out;
+    })();
 
     /* Marques portées à la main dans le modèle Word, conservées telles quelles.
        « (Interne) » n'est pas ici : il vient de la base (colonne INTERNAT). */
@@ -902,7 +912,7 @@
       var num = d.num === "" || d.num == null ? "—" : "S" + d.num;
       var ligne = pp(rt("Filière : ", { sz: 18 }) + rt(d.filiere, { sz: 18 }) +
         rt("        Groupe : ", { sz: 18 }) + rt(d.groupe, { sz: 18, b: 1 }) +
-        rt("        Année de Formation : 2026/2027", { sz: 18 }) +
+        rt("        Année de Formation : " + anScol(), { sz: 18 }) +
         rt("        Semaine : ", { sz: 18 }) + rt(sem, { sz: 18 }) +
         rt("    --|" + num + "|--", { sz: 20, b: 1 }), { align: "center", before: 60, after: 0 });
       var niv = pp(rt("Niveau : ", { sz: 17 }) + rt(d.niveau || "—", { sz: 17 }), { align: "center", before: 20, after: 40 });
@@ -1005,7 +1015,7 @@
       var parts = [
         ["Filière : ", d.filiere, false],
         ["     Groupe : ", d.groupe, true],
-        ["     Année de Formation : 2026/2027", "", false],
+        ["     Année de Formation : " + anScol(), "", false],
         ["     Semaine : ", sem, false],
         ["    --|" + num + "|--", "", true]
       ];
@@ -1213,9 +1223,9 @@
       var g = groupeInfo(code);
       return pp(logo, { align: "center", after: 60 }) +
         pp(rt("LISTE DES INTERNES", { b: 1, sz: 26 }), { align: "center", after: 40 }) +
-        pp(rt("Établissement de formation professionnelle",
+        pp(rt(etabNom(),
           { sz: 17 }), { align: "center", after: 20 }) +
-        pp(rt("Année scolaire 2026/2027" + (code ? "   ·   Groupe " + code : "   ·   Tous les groupes"),
+        pp(rt("Année scolaire " + anScol() + (code ? "   ·   Groupe " + code : "   ·   Tous les groupes"),
           { sz: 18, b: 1 }), { align: "center", after: 20 }) +
         pp(rt(rows.length + (rows.length > 1 ? " internes" : " interne") + " dans ce groupe", { sz: 16 }),
           { align: "center", after: 120 }) +
@@ -1278,7 +1288,7 @@
             ctx.textAlign = "center"; ctx.fillStyle = "#000";
             ctx.font = "bold 30px Ubuntu, sans-serif"; ctx.fillText("LISTE DES INTERNES", W / 2, y); y += 34;
             ctx.font = "17px Ubuntu, sans-serif";
-            ctx.fillText("Établissement de formation professionnelle", W / 2, y); y += 26;
+            ctx.fillText(etabNom(), W / 2, y); y += 26;
             ctx.font = "bold 19px Ubuntu, sans-serif";
             groupeInfo(code);
             ctx.fillText("Année scolaire 2026/2027   ·   " + (code ? "Groupe " + code : "Tous les groupes"), W / 2, y); y += 24;
@@ -1368,8 +1378,8 @@
           '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + e.cx + '" cy="' + e.cy + '"/></a:xfrm>' +
           '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
       }
-      /* en-tete : bloc encadre (logo de l'institut), comme le modele */
-      var headInner = (o.entete ? pp(img(11, ext1, "Entete institut"), { align: "center", after: 0 }) : "") +
+      /* en-tete : bloc encadre (logo de l'établissement), comme le modele */
+      var headInner = (o.entete ? pp(img(11, ext1, "Entete etablissement"), { align: "center", after: 0 }) : "") +
         pp(img(10, ext2, "Logo SGS ASRI"), { align: "center", after: 0 });
       var head = "<w:tbl><w:tblPr>" + '<w:tblW w:w="11200" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/>' +
         tblBorders(6, "000000") +
@@ -1381,7 +1391,7 @@
         tblBorders(8, "000000") +
         '<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar>' +
         "</w:tblPr><w:tblGrid><w:gridCol w:w=\"11200\"/></w:tblGrid><w:tr>" +
-        tc(11200, 1, pp(rt("Établissement de formation professionnelle",
+        tc(11200, 1, pp(rt(etabNom(),
           { b: 1, sz: 20 }), { align: "center" }), {}) + "</w:tr></w:tbl>";
 
       var champs = attestationChamps(p, o.dateLieu, o.dureeT);
@@ -1408,7 +1418,7 @@
         '<w:tblCellMar><w:top w:w="120" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:left w:w="200" w:type="dxa"/><w:right w:w="200" w:type="dxa"/></w:tblCellMar>' +
         "</w:tblPr><w:tblGrid><w:gridCol w:w=\"11200\"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val=\"10600\" w:hRule=\"atLeast\"/></w:trPr>" + tc(11200, 1, inner, {}) + "</w:tr></w:tbl>";
 
-      var foot = pp(rt("Établissement de formation professionnelle",
+      var foot = pp(rt(etabNom(),
         { sz: 15 }), { align: "center", before: 260, after: 0 }) +
         pp(rt("", { sz: 15 }), { align: "center", after: 0 }) +
         pp(rt(REF_ATTEST, { sz: 14 }), { align: "left", before: 120, after: 0 });
@@ -1469,7 +1479,7 @@
           ctx.strokeRect(m, bandTop, textW, 0.68 * CM);
           ctx.fillStyle = "#000"; ctx.textAlign = "center";
           ctx.font = "bold " + P(10.5) + "px Ubuntu, sans-serif";
-          ctx.fillText("Établissement de formation professionnelle", W / 2, bandTop + 0.34 * CM);
+          ctx.fillText(etabNom(), W / 2, bandTop + 0.34 * CM);
 
           /* --- cadre du corps --- */
           var bot2 = 25.35 * CM;
@@ -1516,7 +1526,7 @@
           ctx.fillText("Pour le Directeur de l’établissement", W * 0.67, y);
 
           ctx.font = P(8) + "px Ubuntu, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("Établissement de formation professionnelle", W / 2, 26.7 * CM);
+          ctx.fillText(etabNom(), W / 2, 26.7 * CM);
           ctx.fillText("", W / 2, 27.1 * CM);
           ctx.textAlign = "left";
           ctx.fillText(REF_ATTEST, m, 27.45 * CM);
@@ -1535,7 +1545,7 @@
     function santeTitre() { return "REGISTRE DE SANTÉ SCOLAIRE"; }
     function santeSousTitre(o) {
       var g = (o && o.groupe) || "";
-      return "Année scolaire 2026/2027" + (g ? "   ·   Groupe " + g : "   ·   Tous les groupes");
+      return "Année scolaire " + anScol() + (g ? "   ·   Groupe " + g : "   ·   Tous les groupes");
     }
     function santeTableXml(rows) {
       var W = SANTE_W;
@@ -1579,7 +1589,7 @@
       var rows = o.rows || [];
       var body = pp(santeLogoRun(), { align: "center", after: 60 }) +
         pp(rt(santeTitre(), { b: 1, sz: 26 }), { align: "center", after: 40 }) +
-        pp(rt("Établissement de formation professionnelle", { sz: 17 }), { align: "center", after: 20 }) +
+        pp(rt(etabNom(), { sz: 17 }), { align: "center", after: 20 }) +
         pp(rt(santeSousTitre(o), { sz: 18, b: 1 }), { align: "center", after: 20 }) +
         pp(rt(rows.length + (rows.length > 1 ? " visites enregistrées" : " visite enregistrée") + (o.dateExtraction ? "   ·   Édité le " + o.dateExtraction : ""), { sz: 16 }), { align: "center", after: 120 }) +
         (rows.length ? santeTableXml(rows) : pp(rt("Aucune visite enregistrée à ce jour.", { sz: 17, i: 1 }), { align: "center", after: 60 }));
@@ -1603,7 +1613,7 @@
           ctx.textAlign = "center"; ctx.fillStyle = "#000";
           ctx.font = "bold 27px Ubuntu, sans-serif"; ctx.fillText(santeTitre(), W / 2, y); y += 30;
           ctx.font = "14px Ubuntu, sans-serif";
-          ctx.fillText("Établissement de formation professionnelle", W / 2, y); y += 22;
+          ctx.fillText(etabNom(), W / 2, y); y += 22;
           ctx.font = "bold 16px Ubuntu, sans-serif";
           ctx.fillText(santeSousTitre(o), W / 2, y); y += 20;
           ctx.font = "13px Ubuntu, sans-serif";
@@ -1643,7 +1653,7 @@
             y += rowH;
           });
           ctx.textAlign = "left"; ctx.font = "10px Ubuntu, sans-serif";
-          ctx.fillText("Document établi par le surveillant général — Abdelilah Asri, Établissement de formation professionnelle", x0, H - 0.9 * CM);
+          ctx.fillText("Document établi par le surveillant général — Abdelilah Asri, " + etabNom(), x0, H - 0.9 * CM);
           pages.push({ w: W, h: H, data: jpegOf(pg.canvas) });
         });
         return pdfFromPages(pages, 595.28, 841.89);
@@ -1662,7 +1672,7 @@
     }
     function stageSousTitre(o) {
       var g = (o && o.groupe) || "";
-      return "Année scolaire 2026/2027" + (g ? "   ·   Groupe " + g : "   ·   Tous les groupes");
+      return "Année scolaire " + anScol() + (g ? "   ·   Groupe " + g : "   ·   Tous les groupes");
     }
     function stageResumeXml(resume) {
       if (!resume || !resume.length) return "";
@@ -1715,7 +1725,7 @@
       var rows = o.rows || [], resume = o.resume || [];
       var body = pp(santeLogoRun(), { align: "center", after: 60 }) +
         pp(rt("SUIVI DES STAGES", { b: 1, sz: 26 }), { align: "center", after: 40 }) +
-        pp(rt("Établissement de formation professionnelle", { sz: 17 }), { align: "center", after: 20 }) +
+        pp(rt(etabNom(), { sz: 17 }), { align: "center", after: 20 }) +
         pp(rt(stageSousTitre(o), { sz: 18, b: 1 }), { align: "center", after: 20 }) +
         pp(rt(rows.length + (rows.length > 1 ? " stagiaires placés" : " stagiaire placé") + (o.dateExtraction ? "   ·   Édité le " + o.dateExtraction : ""), { sz: 16 }), { align: "center", after: 140 });
       if (resume.length) {
@@ -1745,7 +1755,7 @@
           ctx.textAlign = "center"; ctx.fillStyle = "#000";
           ctx.font = "bold 24px Ubuntu, sans-serif"; ctx.fillText("SUIVI DES STAGES", W / 2, y); y += 26;
           ctx.font = "13px Ubuntu, sans-serif";
-          ctx.fillText("Établissement de formation professionnelle", W / 2, y); y += 20;
+          ctx.fillText(etabNom(), W / 2, y); y += 20;
           ctx.font = "bold 15px Ubuntu, sans-serif";
           ctx.fillText(stageSousTitre(o), W / 2, y); y += 18;
           ctx.font = "12px Ubuntu, sans-serif";
@@ -1802,7 +1812,7 @@
             y += rowH;
           });
           ctx.textAlign = "left"; ctx.font = "9px Ubuntu, sans-serif";
-          ctx.fillText("Document établi par le surveillant général — Abdelilah Asri, Établissement de formation professionnelle", x0, H - 0.8 * CM);
+          ctx.fillText("Document établi par le surveillant général — Abdelilah Asri, " + etabNom(), x0, H - 0.8 * CM);
           pages.push({ w: W, h: H, data: jpegOf(pg.canvas) });
         });
         return pdfFromPages(pages, 841.89, 595.28);
