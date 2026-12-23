@@ -1,17 +1,28 @@
 # SGS ASRI — Système de gestion de la scolarité
 
-Application web autonome de gestion de la scolarité d’un établissement de formation professionnelle :
-effectifs, groupes, absences, emploi du temps, programme, certificats et registres
-de vie scolaire. Elle tient dans un dossier et fonctionne **hors ligne**, sans
-serveur, sans installation et sans dépendance externe.
+Application web autonome de gestion de la scolarité d'un établissement de formation
+professionnelle : effectifs, groupes, absences, emploi du temps, programme,
+certificats et registres de vie scolaire. Elle tient dans un dossier et fonctionne
+**hors ligne**, sans serveur, sans installation et sans dépendance externe.
+
+**Aucune donnée n'est livrée avec l'application.** Au premier lancement, elle
+demande le nom et l'année de l'établissement, puis se remplit avec les fichiers
+importés : stagiaires, absences, groupes, emploi du temps, documents. Tout est
+enregistré dans le navigateur du poste.
 
 **Auteur : Abdelilah Asri**
 
-![Tableau de bord](docs/capture.png)
+![Premier lancement](docs/premier-lancement.png)
 
-> **Toutes les données de ce dépôt sont fictives.** Les noms, CIN, codes Massar,
-> téléphones, adresses et résultats ont été inventés pour la démonstration.
-> Aucune donnée réelle de stagiaire ou de personnel n'est présente ici.
+> **Aucune donnée de démonstration n'est livrée.** Les captures de ce fichier
+> montrent un établissement de test rempli par des fichiers importés ; ce que vous
+> ouvrez, vous, est vide et n'attend que vos propres fichiers.
+
+Chaque établissement a son espace : nom, année scolaire, filières, groupes,
+personnes, absences, emploi du temps et documents. Les comptes utilisateurs et le
+stockage restent sur le poste : rien n'est envoyé sur Internet, aucune donnée ne
+sort du navigateur. La marche à suivre est décrite plus bas, section
+« Travailler avec les fichiers de l'établissement ».
 
 ## Ce que fait l'application
 
@@ -20,17 +31,96 @@ serveur, sans installation et sans dépendance externe.
 | **Tableau de bord** | Effectifs par filière, par année et par groupe, répartition par genre, internat, évolution des promotions, origines géographiques |
 | **Recherche** | Recherche unique sur le nom, le nom en arabe, le CIN, le code Massar, le téléphone, l'e-mail, le groupe ou la filière, avec filtres et fiche détaillée |
 | **Effectifs / Groupes** | Listes filtrables, fiche par groupe, export **Word (.docx)** et **PDF** de la liste de présence, prête à imprimer et à signer |
-| **Absences — taux** | Taux d'absence par groupe, par filière et par année, calculé à partir des séances prévues à l'emploi du temps ; détail par stagiaire |
+| **Absences — taux** | Taux d'absence par groupe, par filière et par année, calculé à partir des absences importées et des séances prévues à l'emploi du temps ; détail par stagiaire |
 | **Emploi du temps** | Vue par semaine et par groupe, recherche par module, groupe, formateur ou salle, semaines de vacances signalées, calendrier des jours fériés |
 | **Programme de formation** | Modules, volumes horaires et heures réellement planifiées, par filière et par année ; export Word et PDF |
 | **Certificats & attestations** | Registre des documents émis et génération d'attestations de scolarité Word et PDF |
 | **Santé, stages, actualités** | Registres tenus à la main dans l'application (visites, stages en entreprise, publications internes), exportables |
 | **Qualité de la base** | Doublons entre fichiers sources, contrôle de la fusion, périmètre des chiffres |
+| **Établissement & réglages** | Nom de l'établissement, année scolaire, filières et groupes ; plusieurs établissements sur le même poste, chacun avec ses données |
+| **Import Excel** | Import d'un classeur `.xlsx`, `.csv` ou `.tsv` — stagiaires, absences, groupes, emploi du temps : correspondance des colonnes, aperçu, rapport d'import, retour arrière |
+| **Documents** | Dépôt des emplois du temps, listes imprimées et maquettes en Word, PDF ou image ; consultation, téléchargement, suppression |
 | **Comptes** | Création de comptes locaux (administrateur ou lecteur), mot de passe stocké sous forme d'empreinte SHA-256 avec sel, thèmes clair, sombre et « glassy » |
 
 Les taux d'absence se recalculent à partir de l'emploi du temps importé :
 
 ![Absences — taux par groupe](docs/absences.png)
+
+## Travailler avec les fichiers de l'établissement
+
+L'écran **Établissement & réglages** (menu *Administration*) règle le nom, l'année
+scolaire, les filières et les groupes. Le nom choisi remplace le libellé de
+par défaut dans la barre latérale, les titres et les documents exportés.
+
+![Établissement & réglages](docs/etablissement.png)
+
+**Import Excel** accepte un classeur `.xlsx`, un `.csv` ou un `.tsv`. Le fichier est
+lu dans le navigateur, jamais envoyé ailleurs. Quatre natures de données sont
+proposées — stagiaires, absences, groupes et effectifs, emploi du temps — et, pour
+chacune, l'application propose la correspondance des colonnes (nom, prénom, CIN,
+Massar, groupe, filière, année, date, heures, créneau, module…). Un aperçu montre
+les premières lignes avant l'import.
+
+![Import Excel — correspondance des colonnes](docs/import.png)
+
+À la fin, le rapport indique le nombre de lignes importées, le nombre de lignes
+ignorées et pourquoi (nom manquant, personne déjà présente…). Un import peut être
+annulé d'un clic : il retire exactement les lignes qu'il a apportées.
+
+![Import Excel — rapport](docs/import-resultat.png)
+
+Les personnes importées rejoignent la recherche, les effectifs, les groupes et le
+tableau de bord ; les absences importées apparaissent dans la feuille d'absence et
+son registre ; l'emploi du temps importé remplace celui en place et
+fournit les séances prévues des taux. **Documents** conserve les fichiers Word, PDF
+et images tels quels : l'application ne les lit pas et n'en tire aucun chiffre.
+
+### Les taux d'absence
+
+Le taux se calcule toujours de la même façon, et la formule est écrite sous chaque
+taux :
+
+> Taux = heures d'absence non justifiée ÷ (effectif × séances prévues × 2,5 h)
+
+- **heures** : les lignes d'absences importées de l'établissement ; une absence
+  justifiée (colonne « justification » remplie) n'entre pas dans le numérateur ;
+- **effectif** : les personnes présentes dans l'application, groupe par groupe ;
+- **séances prévues** : l'emploi du temps importé, vacances et jours fériés déduits.
+
+Tant que l'emploi du temps n'est pas importé, les heures et les effectifs sont
+affichés mais le taux reste vide : l'application le dit au lieu d'inventer un
+dénominateur. Sans aucun fichier d'absences, l'écran reste vide et indique quoi
+importer.
+
+![Taux d'absence calculés à partir d'un fichier importé](docs/taux-import.png)
+
+L'emploi du temps s'importe comme les autres fichiers : une ligne par séance
+(groupe, date ou semaine + jour, créneau, module, formateur, salle). L'écran
+**Programme de formation** affiche alors les modules déduits de ces séances
+(codes et heures réellement planifiées) et le signale ; sans import, il reste
+vide et le dit.
+
+![Import de l'emploi du temps](docs/import-edt.png)
+
+![Documents](docs/documents.png)
+
+Limites assumées, à connaître avant un usage réel :
+
+- **un fichier Excel par nature de données**, avec une ligne d'en-tête en première
+  ligne ; le format `.xls` ancien n'est pas pris en charge (enregistrer en `.xlsx`
+  ou `.csv`) ;
+- **les fichiers Word et PDF ne sont jamais analysés** : les chiffres viennent de
+  l'Excel, pas d'un PDF ; un document Word n'a pas d'aperçu intégré, il se
+  télécharge ;
+- **l'emploi du temps** demande une date de séance (ou une semaine + un jour) et un
+  créneau lisible (`08:00 – 10:25` ou deux colonnes début/fin) ; les lignes sans
+  ces informations sont refusées et comptées dans le rapport ;
+- **10 Mo par document, 80 Mo au total** par établissement, et la place du
+  navigateur (localStorage) pour les données importées : au-delà, l'application
+  prévient au lieu d'écraser ;
+- **les données restent dans ce navigateur et sur ce poste** : il n'y a ni serveur
+  ni synchronisation entre deux ordinateurs. L'export JSON des modules sert de
+  sauvegarde.
 
 ## La pile technique
 
@@ -41,7 +131,11 @@ Les taux d'absence se recalculent à partir de l'emploi du temps importé :
 - **Exports générés dans la page** : le `.docx` et le `.pdf` sont écrits en JavaScript
   sans bibliothèque externe, à partir du logo et des données locales.
 - **Stockage local** : comptes, corrections et registres saisis restent dans le
-  `localStorage` du navigateur, sur le poste.
+  `localStorage` du navigateur, sur le poste ; les documents déposés vont dans
+  `IndexedDB`, qui accepte les fichiers de plusieurs mégaoctets.
+- **Lecture des classeurs sans bibliothèque** : `.xlsx` est une archive ZIP de XML,
+  décompressée par le navigateur (`DecompressionStream`) et lue directement ; aucun
+  CDN, aucune dépendance à installer.
 
 ## Lancer l'application
 
@@ -65,57 +159,59 @@ python3 -m http.server 8000
 
 ```
 index.html                 page à ouvrir
-assets/css/                styles (thème sombre, emploi du temps, absences, programme)
+assets/css/                styles (thème sombre, emploi du temps, absences, programme, imports)
 assets/js/app.js           interface : tableau de bord, recherche, groupes, registres
 assets/js/auth.js          écran de connexion, comptes locaux, thèmes
 assets/js/export.js        export Word (.docx) et PDF écrit en JavaScript
 assets/js/emploi.js        emploi du temps
 assets/js/absences.js      taux d'absence
 assets/js/programme.js     programme de formation
-assets/js/data.js          effectifs, candidats, lauréats, internat, contrôle (fictif)
-assets/js/emploi-data.js   emploi du temps hebdomadaire (fictif)
-assets/js/absences-data.js relevé d'absences (fictif)
-assets/js/programme-data.js programme de formation (fictif)
-assets/js/vacances-data.js vacances et jours fériés
+assets/js/etab.js          établissements, réglages, imports, documents (stockage local)
+assets/js/etab-ui.js       écrans Établissement, Import Excel et Documents
+assets/js/xlsx.js          lecture des .xlsx, .csv et .tsv sans bibliothèque externe
+assets/js/vacances-data.js calendrier des vacances et jours fériés
 assets/js/logo-data.js     logo embarqué, utilisé dans les exports
 assets/fonts/              polices embarquées (Ubuntu, Quicksand, Noto)
-docs/capture.png           capture d'écran du tableau de bord
-docs/absences.png          capture d'écran des taux d'absence
+docs/premier-lancement.png capture d'écran du premier lancement
+docs/capture.png           capture d'écran du tableau de bord après import
+docs/etablissement.png     capture d'écran des réglages de l'établissement
+docs/import.png            capture d'écran de la correspondance des colonnes
+docs/import-resultat.png   capture d'écran du rapport d'import
+docs/documents.png         capture d'écran des documents déposés
+docs/taux-import.png       capture d'écran des taux calculés depuis un import
+docs/import-edt.png        capture d'écran de l'import de l'emploi du temps
 ```
 
-## Les données de démonstration
+## Premier lancement
 
-Le jeu de données représente une année scolaire complète : **224 personnes**
-(196 stagiaires et 28 élèves de Bac Pro) réparties en 12 groupes, 58 candidats
-non admis, 6 sortants, 44 lauréats, 82 internes, 12 semaines d'emploi du temps et
-38 modules de formation.
+1. Ouvrir `index.html` : l'écran **Créer l'établissement** demande le nom, un nom
+   court facultatif, l'année scolaire et la ville.
+2. Créer ensuite le compte administrateur du poste (nom et mot de passe).
+3. Aller dans **Administration → Import Excel** et importer les fichiers de
+   l'établissement ; **Documents** reçoit les emplois du temps et les listes
+   imprimées en Word, PDF ou image.
 
-Tout est inventé, y compris les identifiants :
-
-- noms et prénoms en français et en arabe, composés pour la démonstration ;
-- CIN au format `XX000000` et codes Massar `X000000000` ;
-- téléphones en `0600 000 000`, volontairement factices ;
-- adresses e-mail en `@example.com`, qui ne peuvent recevoir aucun message ;
-- entreprises, lycées et formateurs fictifs.
-
-Les volumes horaires, taux d'absence et effectifs sont cohérents entre les écrans :
-le taux d'absence se recalcule à partir de l'emploi du temps, et les listes de
-groupe viennent de la même base que la recherche.
+![Tableau de bord après import](docs/capture.png)
 
 ## Personnaliser
 
 - **Le nom du produit et l'auteur** apparaissent dans `index.html`,
   `assets/js/app.js` (en-têtes et pieds de page des exports) et `assets/js/auth.js`
   (écran de connexion).
-- **Le libellé « Établissement de formation professionnelle »** remplace partout le
-  nom d'un organisme : il se change dans `assets/js/export.js` (en-têtes Word et PDF),
-  `assets/js/auth.js` et `assets/js/app.js` si l'application est installée dans un
-  établissement précis.
+- **Le nom de l'établissement et l'année scolaire** se règlent dans l'application
+  (écran *Établissement & réglages*), sans toucher au code : ils s'appliquent à la
+  barre latérale, aux titres et aux en-têtes des exports Word et PDF. Le libellé
+  « Établissement de formation professionnelle » reste le texte par défaut tant
+  qu'aucun nom n'est saisi.
 - **Le logo** est `assets/img/logo.png` ; sa version embarquée pour les exports est
   `assets/js/logo-data.js` (même image en base64).
 - **Les données** se modifient dans les fichiers `assets/js/*-data.js`, qui suivent
   la structure décrite par les écrans. Un fichier peut être remplacé sans toucher
   au code.
+
+## Mentions
+
+Le pied de page de l'application porte : **© ASRI ABDELILAH — Tous droits réservés ®**
 
 ## Licence
 

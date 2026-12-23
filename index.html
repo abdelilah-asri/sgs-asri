@@ -4,32 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SGS ASRI — Système de gestion de la scolarité 2026/2027</title>
-<meta name="description" content="SGS ASRI — Système de gestion de la scolarité : application autonome de démonstration, données fictives, hors ligne.">
+<meta name="description" content="SGS ASRI — Système de gestion de la scolarité : application autonome de gestion des effectifs, absences, emplois du temps et documents, hors ligne.">
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/emploi.css">
 <link rel="stylesheet" href="assets/css/absences.css">
 <link rel="stylesheet" href="assets/css/programme.css">
+<link rel="stylesheet" href="assets/css/etab.css">
 <script>/* thème appliqué avant le premier rendu, sans clignotement */
 try{var t=localStorage.getItem("sgs.theme.v1");t=t?JSON.parse(t):"dark";if(t!=="light"&&t!=="glassy")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 </head>
 <body>
-<div class="demo-banner" id="demoBanner" role="note">
-  <b>Données fictives — démonstration</b>
-  <span>Ne saisissez aucune information réelle de stagiaire ou de personnel.</span>
-</div>
-<script>
-/* hauteur réelle du bandeau, pour que rien ne passe dessous */
-(function () {
-  function maj() {
-    var b = document.getElementById("demoBanner");
-    if (!b) return;
-    document.documentElement.style.setProperty("--banner-h", b.offsetHeight + "px");
-  }
-  maj();
-  window.addEventListener("load", maj);
-  window.addEventListener("resize", maj);
-})();
-</script>
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -57,6 +41,7 @@ try{var t=localStorage.getItem("sgs.theme.v1");t=t?JSON.parse(t):"dark";if(t!=="
       <div class="topbar-right" id="topRight"></div>
     </header>
     <div id="view"></div>
+    <footer class="app-foot"><span>© ASRI ABDELILAH — Tous droits réservés ®</span></footer>
   </main>
 </div>
 
@@ -65,14 +50,13 @@ try{var t=localStorage.getItem("sgs.theme.v1");t=t?JSON.parse(t):"dark";if(t!=="
 
 <script src="assets/js/logo-data.js"></script>
 <script src="assets/js/entete-data.js"></script>
-<script src="assets/js/data.js"></script>
+<script src="assets/js/xlsx.js"></script>
 <script src="assets/js/auth.js"></script>
 <script src="assets/js/export.js"></script>
 <script src="assets/js/vacances-data.js"></script>
 <script src="assets/js/vacances.js"></script>
-<script src="assets/js/emploi-data.js"></script>
-<script src="assets/js/absences-data.js"></script>
-<script src="assets/js/programme-data.js"></script>
+<script src="assets/js/etab.js"></script>
+<script src="assets/js/etab-ui.js"></script>
 <script src="assets/js/emploi.js"></script>
 <script src="assets/js/absences.js"></script>
 <script src="assets/js/programme.js"></script>
