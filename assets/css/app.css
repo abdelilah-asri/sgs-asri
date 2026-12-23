@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SGS ASRI — gestion de la scolarité Établissement de formation professionnelle — feuille de style unique, sans dépendance
+   SGS ASRI — gestion de la scolarité Établissement scolaire — feuille de style unique, sans dépendance
    ========================================================================== */
 
 @font-face{font-family:"Ubuntu";src:url("../fonts/ubuntu-regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
@@ -367,7 +367,7 @@ td .sub{display:block;color:var(--dim);font-size:11.5px}
 .flask-sub{font-size:10.5px;color:var(--dim)}
 
 /* ==========================================================================
-   Identité « énergies renouvelables » : filet dégradé, motifs, accents
+   Identité visuelle : filet dégradé, motifs, accents
    ========================================================================== */
 body::before{
   content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;
@@ -464,7 +464,7 @@ body.gated .app{display:none}
 @media (max-width:860px){.gate-card{grid-template-columns:1fr}.gate-visual{display:none}}
 
 /* ==========================================================================
-   Fiche : photo du stagiaire et modification
+   Fiche : photo du élève et modification
    ========================================================================== */
 .fiche-top{display:flex;gap:14px;align-items:center;margin-bottom:4px}
 .fiche-photo{
@@ -610,7 +610,7 @@ html[data-theme="light"] .actu{background:#f8fbfe}
 html[data-theme="light"] .mini-act{background:#fff;color:var(--muted)}
 
 /* ==========================================================================
-   Thème « Glassy » : verre dépoli sur fond énergies renouvelables
+   Thème « Glassy » : verre dépoli sur fond dégradé
    (les trois thèmes restent indépendants : dark par défaut, light, glassy)
    ========================================================================== */
 html[data-theme="glassy"]{
@@ -805,7 +805,10 @@ html[data-theme="glassy"] .group-card:hover{
 .g2-visual{position:relative;min-height:420px;overflow:hidden;isolation:isolate}
 .g2-photo{
   position:absolute;inset:0;
-  background:#06222b url("../img/energie-renouvelable.jpg") center 30%/cover no-repeat;
+  background:
+    radial-gradient(120% 90% at 78% 8%, rgba(242,181,68,.16), transparent 58%),
+    radial-gradient(110% 80% at 12% 100%, rgba(53,217,164,.14), transparent 60%),
+    #0a1620;
   filter:saturate(1.05);
 }
 .g2-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,14,20,.24),rgba(4,14,20,.10) 42%,rgba(4,14,20,.62))}
@@ -836,6 +839,7 @@ html[data-theme="glassy"] .group-card:hover{
 .g2-mini-top{display:flex;align-items:center;gap:10px}
 .g2-mini-top b{font-family:"Quicksand";font-size:29px;line-height:1;color:#8ff3d6;letter-spacing:-.5px;white-space:nowrap;flex:0 0 auto}
 .g2-mini-lbl{font-size:11px;line-height:1.4;color:rgba(255,255,255,.82);flex:1 1 auto;min-width:0}
+.g2-mini-top b.g2-mini-year{font-size:21px;letter-spacing:-.2px}
 .spark{width:100%;height:46px;display:block;margin:10px 0 4px}
 .g2-mini-foot{font-size:10.5px;color:rgba(255,255,255,.6)}
 .g2-form{
@@ -926,7 +930,7 @@ html[data-theme="glassy"] .g2-input input{background:rgba(255,255,255,.10);borde
   .g2-form h2{font-size:20px}
 }
 
-/* ---- carte plan 2030 (ecran d'acces) ---- */
+/* ---- carte de synthèse de l'écran d'accès ---- */
 .g2-tl{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.22);margin:12px 0 8px;overflow:hidden}
 .g2-tl i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#8ff3d6,#3ee0b0);display:block}
 .g2-mini-note{margin-top:4px;line-height:1.5}
@@ -939,7 +943,7 @@ html[data-theme="glassy"] .g2-input input{background:rgba(255,255,255,.10);borde
 html[data-theme="light"] .plan-kpi{background:#f8fbfe}
 html[data-theme="glassy"] .plan-kpi{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
 
-/* ---- scène solaire de l'écran de connexion (thème sombre uniquement) ---- */
+/* ---- scène de classe de l'écran de connexion (thème sombre uniquement) ---- */
 .g2-scene{display:none}
 html[data-theme="dark"] .g2-scene{
   display:block;position:absolute;inset:0;--lvl:.1;--batt:0;
@@ -949,33 +953,20 @@ html[data-theme="dark"] .g2-scene svg{width:100%;height:100%;display:block}
 html[data-theme="dark"] .g2-visual .g2-photo{opacity:0}
 html[data-theme="dark"] .g2-visual .g2-veil{background:linear-gradient(180deg,rgba(4,14,20,.55),rgba(4,14,20,.18) 45%,rgba(4,14,20,.72))}
 
-.g2-scene .sc-sun{opacity:calc(.45 + var(--lvl) * .55);transition:opacity .35s ease}
-.g2-scene .sc-flow{opacity:calc(.18 + var(--lvl) * .72);transition:opacity .35s ease;
-  animation:scFlow 2.6s linear infinite}
-.g2-scene .sc-flow path{animation:scDash 1.4s linear infinite}
-.g2-scene .sc-batt-fill{
-  transform-box:fill-box;transform-origin:50% 100%;
-  transform:scaleY(var(--batt));transition:transform .35s ease;
-}
-.g2-scene .sc-cone{opacity:calc(var(--lvl) * .8);transition:opacity .35s ease}
-.g2-scene .sc-pool{opacity:calc(var(--lvl) * .22);transition:opacity .35s ease}
-.g2-scene .sc-engrave-d{opacity:calc(.42 + var(--lvl) * .18);transition:opacity .35s ease}
-.g2-scene .sc-bulbglow{opacity:calc(var(--lvl) * .85);transition:opacity .35s ease}
-.g2-scene .sc-bulb{opacity:calc(.25 + var(--lvl) * .75);transition:opacity .35s ease}
-.g2-scene .sc-engrave{opacity:calc(.10 + var(--lvl) * .26);transition:opacity .35s ease}
-.g2-scene.lit .sc-engrave{opacity:.34}
-.g2-scene.lit .sc-engrave-d{opacity:.6}
+.g2-scene .sc-daylight{opacity:calc(.25 + var(--lvl) * .75);transition:opacity .35s ease}
+.g2-scene .sc-window rect{transition:opacity .35s ease}
+.g2-scene .sc-board{opacity:calc(.72 + var(--lvl) * .28);transition:opacity .35s ease}
+.g2-scene .sc-teacher,.g2-scene .sc-pupils,.g2-scene .sc-front{opacity:calc(.55 + var(--lvl) * .45);transition:opacity .35s ease}
+.g2-scene .sc-books{opacity:calc(.6 + var(--lvl) * .4);transition:opacity .35s ease}
+.g2-scene .sc-globe{opacity:calc(.5 + var(--lvl) * .5);transition:opacity .35s ease}
 .g2-scene.err{--lvl:.03 !important}
 .g2-scene.lit{--lvl:1 !important}
 
-@keyframes scDash{to{stroke-dashoffset:-32}}
-@keyframes scFlow{0%,100%{filter:drop-shadow(0 0 0 rgba(94,224,180,0))}50%{filter:drop-shadow(0 0 5px rgba(94,224,180,.45))}}
 
 @media (max-width:760px){
   .g2-visual{min-height:470px}
 }
 @media (prefers-reduced-motion:reduce){
-  .g2-scene .sc-flow,.g2-scene .sc-flow path{animation:none}
-  .g2-scene .sc-sun,.g2-scene .sc-flow,.g2-scene .sc-cone,.g2-scene .sc-bulbglow,
-  .g2-scene .sc-bulb,.g2-scene .sc-engrave,.g2-scene .sc-batt-fill{transition:none}
+  .g2-scene .sc-daylight,.g2-scene .sc-board,.g2-scene .sc-teacher,.g2-scene .sc-pupils,
+  .g2-scene .sc-front,.g2-scene .sc-books,.g2-scene .sc-globe{transition:none}
 }

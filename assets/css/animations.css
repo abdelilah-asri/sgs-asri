@@ -16,7 +16,7 @@
                          Où : fiche stagiaire (croix ×, fond, touche Échap).
    3. .overlay.is-closing Fondu du voile sombre derrière le panneau.
    4. .lift              Survol d'une carte : soulèvement de 2 px, 200 ms.
-                         Où : indicateurs du tableau de bord, cartes Plan 2030,
+                         Où : indicateurs du tableau de bord, cartes de synthèse,
                          tuiles de groupes. Déjà branché sur .kpi/.stat/.plan-kpi
                          et .group-card en bas du fichier.
    5. .press             Appui sur un bouton : enfoncement à 0,985.
