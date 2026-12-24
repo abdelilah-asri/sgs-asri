@@ -71,6 +71,16 @@
   }
   function fmt(n) { return Number(n || 0).toLocaleString("fr-FR"); }
   function pct(v, t) { return t ? (v / t * 100).toFixed(1).replace(".", ",") + " %" : "0 %"; }
+  /* Année d'études normalisée : « 1 », « 1re », « 1ère », « première » -> "1" ;
+     les fichiers importés écrivent souvent 1 ou 2, l'application 1re ou 2e. */
+  function anNum(v) {
+    var s = norm(v).replace(/[^a-z0-9]/g, "");
+    if (!s) return "";
+    if (/^(1|1re|1ere|1e|premiere|premier)/.test(s)) return "1";
+    if (/^(2|2e|2eme|2de|deuxieme|seconde)/.test(s)) return "2";
+    if (/^(3|3e|3eme|3ieme|troisieme)/.test(s)) return "3";
+    return "";
+  }
   function norm(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/\s+/g, " ").trim();
@@ -303,7 +313,7 @@
     groupe: ["Groupe", "Liste du groupe, export Word et PDF."],
     effectifs: ["Effectifs 2026/2027", "Les " + fmt(P.length) + " personnes de l'année : élèves admis et élèves de Baccalauréat."],
     admis: ["Élèves admis", "Élèves inscrits en 2026/2027, hors élèves de Baccalauréat et hors sortants."],
-    bacpro: ["Baccalauréat — Lycée Al Manar", "Élèves inscrits au baccalauréat dans l'établissement."],
+    bacpro: ["Baccalauréat", "Élèves inscrits au baccalauréat dans l'établissement."],
     sortants: ["Sortants", "Abandons et départs signalés, exclus des effectifs."],
     laureats: ["Diplômés 2021-2025", "Base nominative des diplômés."],
     internat: ["Internat", "Internes reconnus dans la base et présence mois par mois."],
@@ -431,7 +441,7 @@
     var fil = sortDesc(countBy(P, function (p) { return p.filiere; }));
     var grp = sortDesc(countBy(P, function (p) { return p.groupe; }));
     var annees = ["1re", "2e"].map(function (a) {
-      var rows = P.filter(function (p) { return (p.annee || "").indexOf(a) === 0; });
+      var rows = P.filter(function (p) { return anNum(p.annee) === anNum(a); });
       return {
         label: a + " année", value: rows.length,
         filles: rows.filter(function (p) { return /^f/i.test(p.genre); }).length
@@ -454,7 +464,7 @@
     var kpis = [
       { label: "Effectif 2026/2027", value: fmt(n), sub: (EFF.stagiaires || 0) + " élèves + " + (EFF.bacpro || 0) + " Baccalauréat", cls: "green" },
       { label: "Élèves admis", value: fmt(EFF.stagiaires || 0), sub: "inscrits cette année", cls: "" },
-      { label: "Élèves de Baccalauréat", value: fmt(EFF.bacpro || 0), sub: demo ? "Lycée Al Manar" : "section baccalauréat", cls: "warn" },
+      { label: "Élèves de Baccalauréat", value: fmt(EFF.bacpro || 0), sub: "section baccalauréat", cls: "warn" },
       { label: "Filles", value: fmt(filles), sub: pct(filles, n) + " de l'effectif", cls: "" },
       { label: "Internes", value: fmt(internes), sub: pct(internes, n) + " de l'effectif", cls: "violet" },
       { label: "Diplômés" + (PROMOS.length ? " " + String(PROMOS[0]) + "-2026" : ""), value: fmt(L.length + (L.length ? (promo2026 || 0) : 0)), sub: fmt(L.length) + " fiches nominatives", cls: "green" }
@@ -475,7 +485,7 @@
     /* filières */
     html += '<div class="card span-4"><div class="card-head"><h3>Effectif par filière</h3><span class="hint">' + fmt(n) + " personnes</span></div>" +
       bars(fil.map(function (f) {
-        return { label: shortFil(f.label) + " · " + f.label.replace(/\s*\(.*\)/, "").replace("Bac", "Lycée Al Manar"), value: f.value };
+        return { label: shortFil(f.label) + " · " + f.label.replace(/\s*\(.*\)/, ""), value: f.value };
       }), n) + "</div>";
 
     /* années */
@@ -576,7 +586,7 @@
     if (f.filiere && r.filiere !== f.filiere) return false;
     if (f.annee) {
       if (/^\d{4}$/.test(f.annee)) { if (String(r.promo) !== f.annee) return false; }
-      else if ((r.annee || "") !== f.annee) return false;
+      else if (anNum(f.annee) ? anNum(r.annee) !== anNum(f.annee) : (r.annee || "") !== f.annee) return false;
     }
     if (f.groupe && r.groupe !== f.groupe) return false;
     if (f.sexe && (r.genre || "").charAt(0).toLowerCase() !== f.sexe.charAt(0).toLowerCase()) return false;
@@ -804,7 +814,7 @@
     var f = state.f;
     var filtered = rows.filter(function (r) {
       if (f.filiere && r.filiere !== f.filiere) return false;
-      if (f.annee && r.annee !== f.annee) return false;
+      if (f.annee && anNum(r.annee) !== anNum(f.annee)) return false;
       if (f.groupe && r.groupe !== f.groupe) return false;
       if (f.sexe && (r.genre || "").charAt(0).toLowerCase() !== f.sexe.charAt(0).toLowerCase()) return false;
       if (f.internat && (r.internat || "").charAt(0).toLowerCase() !== f.internat.charAt(0).toLowerCase()) return false;
@@ -1174,7 +1184,7 @@
       { id: modId("sa"), nom: a[4].nom, cin: a[4].cin, massar: a[4].massar, groupe: a[4].groupe, date: "2026-11-24", motif: "Rendez-vous médical", suite: "Sortie autorisée." }
     ];
     MOD.stage = [
-      { id: modId("st"), nom: a[0].nom, cin: a[0].cin, massar: a[0].massar, groupe: a[0].groupe, entreprise: "Lycée Al Manar", ville: "Casablanca", du: "2026-11-02", au: "2026-12-19", encadrant: "M. BENZAKOUR", obs: "" },
+      { id: modId("st"), nom: a[0].nom, cin: a[0].cin, massar: a[0].massar, groupe: a[0].groupe, entreprise: "Entreprise d'accueil", ville: "Casablanca", du: "2026-11-02", au: "2026-12-19", encadrant: "M. BENZAKOUR", obs: "" },
       { id: modId("st"), nom: a[1].nom, cin: a[1].cin, massar: a[1].massar, groupe: a[1].groupe, entreprise: "Bibliothèque municipale", ville: "Marrakech", du: "2026-11-02", au: "2026-12-19", encadrant: "Mme LOUZANI", obs: "" },
       { id: modId("st"), nom: a[2].nom, cin: a[2].cin, massar: a[2].massar, groupe: a[2].groupe, entreprise: "Centre culturel", ville: "Tétouan", du: "2026-11-09", au: "2026-12-19", encadrant: "M. SAADOUNI", obs: "" },
       { id: modId("st"), nom: a[3].nom, cin: a[3].cin, massar: a[3].massar, groupe: a[3].groupe, entreprise: "Musée régional", ville: "Rabat", du: "2026-11-02", au: "2026-12-12", encadrant: "M. EL KADIRI", obs: "" },
@@ -1463,7 +1473,7 @@
       m[k].n++;
       if (raw.length > m[k].label.length) m[k].label = raw;
     });
-    /* fusion des libelles proches : « Lycée Nord » absorbe par « Lycée Al Manar Nord » */
+    /* fusion des libelles proches : « Lycée Nord » absorbe par « Lycée Nord Extension » */
     var keys = Object.keys(m);
     keys.forEach(function (a) {
       keys.forEach(function (b) {
@@ -1624,11 +1634,11 @@
     ExportDoc.download(bytes, name);
   }
   function anneeGroupe(code) {
-    var c1 = 0, c2 = 0, ppl = (window.DB && window.DB.personnes) || [];
+    var c1 = 0, c2 = 0, ppl = P.length ? P : ((window.DB && window.DB.personnes) || []);
     for (var i = 0; i < ppl.length; i++) {
       if (ppl[i].groupe !== code) continue;
-      var a = ppl[i].annee || "";
-      if (/^1/.test(a)) c1++; else if (/^2/.test(a)) c2++;
+      var a = anNum(ppl[i].annee);
+      if (a === "1") c1++; else if (a === "2") c2++;
     }
     if (!c1 && !c2) return "";
     return c1 >= c2 ? "1" : "2";

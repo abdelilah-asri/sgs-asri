@@ -156,8 +156,14 @@
     var groupesEdt = codes.map(function (c) {
       var reg = window.ETAB ? ETAB.groupes().filter(function (x) { return String(x.code).toUpperCase() === c; })[0] : null;
       var an = reg ? reg.annee : (/1$/.test(c) ? "1" : "2");
+      /* responsable repris de l'emploi du temps importé (formateur le plus présent) */
+      var resp = "";
+      if (edt && edt.groupes) {
+        var ge = edt.groupes.filter(function (x) { return String(x.code).toUpperCase() === c; })[0];
+        if (ge) resp = ge.responsable || "";
+      }
       return { code: c, annee: an === "1" ? "1ère année" : (an === "3" ? "3ème année" : "2ème année"),
-        niveau: "TS", mode: "Présentiel", responsable: "" };
+        niveau: "TS", mode: "Présentiel", responsable: resp };
     });
 
     var semaines = edt && edt.semaines ? edt.semaines : [];

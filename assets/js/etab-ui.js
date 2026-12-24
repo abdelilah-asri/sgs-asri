@@ -156,7 +156,7 @@
      2. IMPORT EXCEL
      ====================================================================== */
   var CIBLES = {
-    stagiaires: {
+    "élèves": {
       titre: "Élèves",
       desc: "Une ligne par élève : nom, prénom, CIN, code Massar, groupe, filière… Les personnes importées rejoignent " +
         "les effectifs, la recherche, les groupes et le tableau de bord.",
@@ -223,7 +223,7 @@
     }
   };
 
-  function cible(k) { return CIBLES[k] || CIBLES.stagiaires; }
+  function cible(k) { return CIBLES[k] || CIBLES["élèves"]; }
 
   /* ------------------------------------------------- emploi du temps importé */
   var JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
@@ -810,7 +810,11 @@
         var m2 = E.docs().filter(function (x) { return x.id === id; })[0];
         if (!m2) return;
         if (!window.confirm("Supprimer « " + m2.nom + " » ?")) return;
-        E.supprimerDocument(id).then(function () { flash("Document supprimé."); rendre(); });
+        E.supprimerDocument(id).then(function () {
+          flash("Document supprimé.");
+          if (window.SGS && window.SGS.majChrome) window.SGS.majChrome();
+          rendre();
+        });
         return;
       }
     });
@@ -892,6 +896,7 @@
       if (i >= liste.length) {
         if (ok) flash(ok + " document(s) déposé(s)." + (erreurs.length ? " " + erreurs.join(" ") : ""), erreurs.length ? "err" : "ok");
         else flash(erreurs.join(" ") || "Aucun fichier déposé.", "err");
+        if (window.SGS && window.SGS.majChrome) window.SGS.majChrome();
         rendre();
         return;
       }

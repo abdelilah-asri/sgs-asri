@@ -542,6 +542,15 @@
 
     var DBX = window.DB || {};
     var PX = DBX.personnes || [];
+    /* Personnes de l'établissement ouvert : la démonstration et les imports.
+       Les exports (feuille d'absence, listes de groupe) lisent cette liste. */
+    function toutesPersonnes() {
+      var t = PX.slice();
+      if (window.ETAB) {
+        try { t = t.concat(ETAB.personnesImportees()); } catch (e) { }
+      }
+      return t;
+    }
 
     /* ---------------------------------------------------------- configuration */
     /* Groupes et filières : rien n'est codé en dur, tout vient des fiches
@@ -570,9 +579,9 @@
     var SEM_BASE = Date.UTC(2026, 8, 14);
     var REF_ABSENCE = "Feuille d'absence — modèle de démonstration";
     var REF_ATTEST = "Attestation de scolarité — modèle de démonstration";
-    var ARTICLE16 = "• Article 16 : Aucun retard après le début d'une séance de formation n'autorise le élève " +
+    var ARTICLE16 = "• Article 16 : Aucun retard après le début d'une séance de formation n'autorise l'élève " +
       "à y assister sauf après délivrance d'un billet d'entrée par le surveillant général.";
-    var NOTE_INTERNE = "-     (Int) Élèves interne : Tout retard ou absence sans motif légal est strictement " +
+    var NOTE_INTERNE = "-     (Int) Élèves internes : Tout retard ou absence sans motif légal est strictement " +
       "interdit aux élèves internes, conformément aux articles 16, 18 et 19 du règlement intérieur.";
 
     /* ------------------------------------------------------------- utilitaires */
@@ -614,7 +623,7 @@
       return { code: code, groupe: code, filiere: "" };
     }
     function personnesDe(code) {
-      var out = PX.filter(function (p) { return p.groupe === code; });
+      var out = toutesPersonnes().filter(function (p) { return p.groupe === code; });
       out.sort(function (a, b) {
         var na = (a.nom || "") + " " + (a.prenom || ""), nb = (b.nom || "") + " " + (b.prenom || "");
         return na.localeCompare(nb, isAr(na) ? "ar" : "fr", { sensitivity: "base" });
@@ -647,7 +656,7 @@
       if (typeof p === "string") {
         var nb0 = niveauBacPro(p);
         if (nb0) return nb0;
-        var ppl = (window.DB && window.DB.personnes) || [], i0;
+        var ppl = toutesPersonnes(), i0;
         for (i0 = 0; i0 < ppl.length; i0++) if (ppl[i0].groupe === p) { p = ppl[i0]; break; }
         if (typeof p === "string") return "";
       }
