@@ -18,6 +18,26 @@ enregistré dans le navigateur du poste.
 > montrent un établissement de test rempli par des fichiers importés ; ce que vous
 > ouvrez, vous, est vide et n'attend que vos propres fichiers.
 
+## Version 2 — ce qui change
+
+- **Plusieurs établissements sur le même poste.** Chaque établissement a ses
+  réglages, ses imports et ses documents ; on passe de l'un à l'autre depuis
+  **Réglages & établissements**, sans rien mélanger : les données de l'un
+  n'apparaissent jamais chez l'autre.
+- **Import Excel piloté par l'administrateur.** Le classeur est lu dans le
+  navigateur, l'application propose la correspondance des colonnes, montre un
+  aperçu, puis un rapport (lignes importées, lignes ignorées et pourquoi). Un
+  import s'annule d'un clic. Rien n'est codé en dur : effectifs, recherche, taux
+  et programme se recalculent à partir des fichiers importés.
+- **Documents Word et PDF conservés tels quels.** Ils sont déposés dans
+  **Documents**, ouverts quand le navigateur sait les afficher (PDF, images) ou
+  téléchargés (Word), et ne sont jamais analysés : les chiffres viennent de
+  l'Excel, pas d'un document.
+- **Taux d'absence calculés depuis l'emploi du temps importé**, vacances et
+  jours fériés déduits, avec la formule écrite sous chaque taux.
+- La version 1 reste entière : connexion, recherche, absences, emploi du temps,
+  vacances, tableau de bord.
+
 Chaque établissement a son espace : nom, année scolaire, filières, groupes,
 personnes, absences, emploi du temps et documents. Les comptes utilisateurs et le
 stockage restent sur le poste : rien n'est envoyé sur Internet, aucune donnée ne
@@ -44,7 +64,7 @@ sort du navigateur. La marche à suivre est décrite plus bas, section
 
 Les taux d'absence se recalculent à partir de l'emploi du temps importé :
 
-![Absences — taux par groupe](docs/absences.png)
+![Feuille d'absence hebdomadaire](docs/absences.png)
 
 ## Travailler avec les fichiers de l'établissement
 
@@ -172,14 +192,16 @@ assets/js/xlsx.js          lecture des .xlsx, .csv et .tsv sans bibliothèque ex
 assets/js/vacances-data.js calendrier des vacances et jours fériés
 assets/js/logo-data.js     logo embarqué, utilisé dans les exports
 assets/fonts/              polices embarquées (Ubuntu, Quicksand, Noto)
-docs/premier-lancement.png capture d'écran du premier lancement
-docs/capture.png           capture d'écran du tableau de bord après import
-docs/etablissement.png     capture d'écran des réglages de l'établissement
-docs/import.png            capture d'écran de la correspondance des colonnes
-docs/import-resultat.png   capture d'écran du rapport d'import
-docs/documents.png         capture d'écran des documents déposés
-docs/taux-import.png       capture d'écran des taux calculés depuis un import
-docs/import-edt.png        capture d'écran de l'import de l'emploi du temps
+docs/premier-lancement.png capture du premier lancement
+docs/capture.png           tableau de bord après import
+docs/etablissement.png     réglages de l'établissement (plusieurs établissements)
+docs/import.png            correspondance des colonnes
+docs/import-resultat.png   rapport d'import
+docs/import-edt.png        import de l'emploi du temps
+docs/taux-import.png       taux calculés depuis un import
+docs/absences.png          feuille d'absence hebdomadaire
+docs/programme-deduit.png  programme déduit de l'emploi du temps importé
+docs/documents.png         documents Word et PDF déposés
 ```
 
 ## Premier lancement
